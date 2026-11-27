@@ -1546,7 +1546,7 @@ ecRun.addEventListener("click",()=>{const E=D.econ;if(!E||!D.firms.length){ecSum
   const ch=recs.filter(x=>x.change).length,gain=recs.reduce((t,x)=>t+x.r.gain7,0);
   ecSum.innerHTML=ch?`<strong>Promena proizvoda se isplati u ${ch} od ${recs.length} firmi</strong> po cenama od ${stamp}: za 7 dana oko ${sg(gain)} coina posle troška promene. Ne računa specijalizaciju radnika, pa je ovo gornja procena (neprovereno).`
     :`<strong>Nijedna promena proizvoda se ne vraća za 7 dana</strong> po cenama od ${stamp}.`;
-  ecSelf.textContent=`Tvoj rad u svojoj firmi: ${fmt((SK.entR||0)*24/10,1)} rada dnevno po ${SK.prod} PP donosi oko ${fmt(selfInc(),1)} coina dnevno (procena po energiji koja se puni 10% na sat; neprovereno, uračunato u dnevni saldo). Skil Companies dozvoljava ${SK.comp} firmi, a aktivnih imaš ${SK.nFirms??D.firms.length}${(SK.nFirms??D.firms.length)<SK.comp?", pa možeš da otvoriš još":""}. Management ${SK.mgmt}: +${2*SK.mgmt}% učinka radnika.`});
+  ecSelf.textContent=`Tvoj rad u svojoj firmi: ${fmt((SK.entR||0)*24/10,1)} rada dnevno po ${SK.prod} PP donosi oko ${fmt(selfInc(),1)} coina dnevno (procena po energiji koja se puni 10% na sat; neprovereno, uračunato u dnevni saldo). Skil Companies dozvoljava ${SK.comp} firmi, a aktivnih imaš ${SK.nFirms??D.firms.length}${(SK.nFirms??D.firms.length)<SK.comp?", pa možeš da otvoriš još":""}. Management (sa strateškim bonusom) ${SK.mgmt}: +${2*SK.mgmt}% učinka radnika.`});
 // praćenje bogatstva: jednom dnevno pamtimo ukupnu vrednost u browseru (igra daje samo trenutno stanje), pa se vidi stvaran rast naspram predviđenog salda
 const wealthKey=()=>"vk-wealth-"+((D.me||{}).id||"");
 function wealthLoad0(){try{return JSON.parse(localStorage.getItem(wealthKey()))||[]}catch(e){return[]}}
@@ -1782,7 +1782,7 @@ async function loadUser(name){
     const allP=await api("itemTrading.getPrices").catch(()=>({}));
     D.econ={prices:allP,book:PR,items:Object.fromEntries(Object.entries(cfg).filter(([k,v])=>v&&v.productionPoints).map(([k,v])=>[k,{pp:v.productionPoints,needs:v.productionNeeds||{},ammo:v.usage==="ammo"}])),
       countries:countries.map(c=>({id:c._id,n:c.name,spec:c.specializedItem,pct:c.strategicResources?.bonuses?.productionPercent||0,ind:null,party:c.rulingParty})),
-      sk:{entV:0,entR:(sk.energy||{}).hourlyBarRegen||0,prod:sk.production.value,comp:sk.companies.value,mgmt:sk.management.value,nFirms:comps.length,lv:{companies:sk.companies.level||0,production:sk.production.level||0,management:sk.management.level||0}}};
+      sk:{entV:0,entR:(sk.energy||{}).hourlyBarRegen||0,prod:sk.production.total||sk.production.value,comp:sk.companies.value,mgmt:sk.management.total||sk.management.value,nFirms:comps.length,lv:{companies:sk.companies.level||0,production:sk.production.level||0,management:sk.management.level||0}}};
     D.econ.sk.enR=(sk.energy||{}).hourlyBarRegen||0;D.econ.sk.lv.energy=(sk.energy||{}).level||0;
     D.econ.jobW=0;D.econ.jobNote="isključeno: tržište rada nije proveravano posle updatea";
     tEcF.innerHTML="";ecSum.textContent="";

@@ -121,6 +121,26 @@ test("bestDay bez dostižnog NETMIN vraća fits:false", () => { // zaključano 3
   bliski(o.net, 131.50929759651868);
 });
 
+test("bestBuild sa NETMIN=20", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  postavi(ctx, "NETMIN", 20);
+  const o = json(izracunaj(ctx, "(()=>{const x=bestBuild(70);return{s:x.s,dmg:x.r.dmg,net:x.r.net}})()"));
+  assert.deepEqual([o.s.weap, o.s.armor, o.s.ammo, o.s.food, o.s.pill], ["2", "2", "light", "steak", "yes"]);
+  bliski(o.dmg, 527467.383724983);
+  bliski(o.net, 43.213120595248995);
+});
+
+test("bestDay sa NETMIN=20", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  postavi(ctx, "NETMIN", 20);
+  const o = json(izracunaj(ctx, "(()=>{const x=bestDay(70);return{fits:x.fits,sB:x.sB,sR:x.sR,dmg:x.r.dmg,net:x.r.net}})()"));
+  assert.equal(o.fits, true);
+  assert.deepEqual([o.sB.weap, o.sB.armor, o.sB.ammo, o.sB.food], ["2", "3", "light", "bread"]);
+  assert.deepEqual([o.sR.weap, o.sR.armor, o.sR.ammo, o.sR.food], ["0", "1", "none", "bread"]);
+  bliski(o.dmg, 550806.0097130217);
+  bliski(o.net, 21.498014359958916);
+});
+
 // oprema sa cenama po kvalitetu (a + b*q), pa hasFit() važi i kvalitet po komadu menja izbor
 function sKvalitetom() {
   const ctx = napravi();
@@ -149,6 +169,8 @@ test("bestDay(70) sa cenama po kvalitetu", () => { // zaključano 30. 11. 2026, 
   const ctx = sKvalitetom();
   const o = json(izracunaj(ctx, "(()=>{const x=bestDay(70);return{fits:x.fits,sB:x.sB,sR:x.sR,dmg:x.r.dmg,net:x.r.net}})()"));
   assert.equal(o.fits, true);
+  assert.deepEqual([o.sB.weap, o.sB.armor, o.sB.ammo, o.sB.food], ["3", "2", "light", "fish"]);
+  assert.deepEqual([o.sR.weap, o.sR.armor, o.sR.ammo, o.sR.food], ["0", "2", "none", "steak"]);
   assert.deepEqual(o.sB.qs1, SVE1);
   assert.deepEqual(o.sR.qs1, SVE1);
   bliski(o.dmg, 673373.604204);

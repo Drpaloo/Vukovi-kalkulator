@@ -9,6 +9,7 @@ const BCT = { s: ["0", "3", "none", "steak", "yes"], dmg: 649354.9653322541, net
 const DAY = { fits: true, sB: ["1", "3", "light", "steak"], sR: ["0", "2", "none", "bread"], dmg: 604714.394745409, net: 0.618864828100925 };
 const TUNE = { weapon: 0.5, helmet: 0.5, chest: 0.5, pants: 0.5, boots: 0.5, gloves: 0.5 };
 
+const json = (o) => JSON.parse(JSON.stringify(o));
 const bliski = (a, b) => assert.ok(Math.abs(a - b) <= 1e-6, `${a} != ${b}`);
 
 test("getCap prazno je beskonačno", () => {
@@ -81,7 +82,6 @@ test("keš: isti ulaz vraća isti objekat, promena BASE novi rezultat", () => {
   const a = izracunaj(ctx, "bestBuild(70)"), b = izracunaj(ctx, "bestBuild(70)");
   assert.equal(a, b);
   postavi(ctx, "BASE", izracunaj(ctx, "({...BASE,attack:BASE.attack+100})"));
-  postavi(ctx, "RECK", "");
   const c = izracunaj(ctx, "bestBuild(70)");
   assert.ok(c.r.dmg > a.r.dmg);
 });
@@ -100,4 +100,57 @@ test("tuneQ po komadu", () => { // zaključano 30. 11. 2026, nije nezavisno prov
   const ctx = napravi();
   const o = izracunaj(ctx, "tuneQ({...REC,...NO2,bonus:70,bp:0,ct:0,cap:Infinity,pill:'yes',mine:'yes',q1:50}).qs1");
   assert.deepEqual(JSON.parse(JSON.stringify(o)), TUNE);
+});
+
+test("poolAuto van raspona uzorka", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  postavi(ctx, "POOLD", { updated: "t", rounds: [{ w: [[1000, "knife", null], [100, "gun", null]] }] });
+  postavi(ctx, "D", { ...izracunaj(ctx, "D"), week: { itemsPerDay: 2 } });
+  assert.equal(izracunaj(ctx, "poolAuto(10)"), 0); // šteta po rundi ispod najmanjeg unosa
+  assert.equal(izracunaj(ctx, "poolAuto(100000)"), 3.2); // iznad najvećeg: prvi predmet
+});
+
+test("bestDay bez dostižnog NETMIN vraća fits:false", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  postavi(ctx, "NETMIN", 1e9);
+  const o = json(izracunaj(ctx, "(()=>{const x=bestDay(70);return{fits:x.fits,dmg:x.r.dmg,net:x.r.net,sB:[x.sB.weap,x.sB.armor,x.sB.ammo,x.sB.food],sR:[x.sR.weap,x.sR.armor,x.sR.ammo,x.sR.food]}})()"));
+  assert.equal(o.fits, false);
+  assert.deepEqual(o.sB, ["0", "1", "none", "bread"]);
+  assert.deepEqual(o.sR, ["0", "1", "none", "bread"]);
+  bliski(o.dmg, 243462.52366894082);
+  bliski(o.net, 131.50929759651868);
+});
+
+// oprema sa cenama po kvalitetu (a + b*q), pa hasFit() važi i kvalitet po komadu menja izbor
+function sKvalitetom() {
+  const ctx = napravi();
+  postavi(ctx, "D", izracunaj(ctx, "(()=>{const e={};for(const [k,v] of Object.entries(FALLBACK.equipment))e[k]={...v,a:v.price,b:v.price*0.1};return {...D,equipment:e}})()"));
+  return ctx;
+}
+const SVE1 = { weapon: 1, helmet: 1, chest: 1, pants: 1, boots: 1, gloves: 1 };
+
+test("tuneQ sa cenama po kvalitetu pomera komade", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = sKvalitetom();
+  const qs1 = json(izracunaj(ctx, "tuneQ({...REC,...NO2,weap:'2',armor:'2',ammo:'light',food:'steak',bonus:70,bp:0,ct:0,cap:Infinity,pill:'yes',mine:'yes',q1:50}).qs1"));
+  assert.ok(Object.values(qs1).some((v) => v !== 0.5));
+  assert.deepEqual(qs1, SVE1);
+});
+
+test("bestBuild(70) sa cenama po kvalitetu", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = sKvalitetom();
+  const o = json(izracunaj(ctx, "(()=>{const x=bestBuild(70);return{s:x.s,dmg:x.r.dmg,net:x.r.net}})()"));
+  assert.deepEqual([o.s.weap, o.s.armor, o.s.ammo, o.s.food, o.s.pill], ["2", "2", "light", "steak", "yes"]);
+  assert.deepEqual(o.s.qs1, SVE1);
+  bliski(o.dmg, 627540.4001790001);
+  bliski(o.net, 34.37597446367542);
+});
+
+test("bestDay(70) sa cenama po kvalitetu", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = sKvalitetom();
+  const o = json(izracunaj(ctx, "(()=>{const x=bestDay(70);return{fits:x.fits,sB:x.sB,sR:x.sR,dmg:x.r.dmg,net:x.r.net}})()"));
+  assert.equal(o.fits, true);
+  assert.deepEqual(o.sB.qs1, SVE1);
+  assert.deepEqual(o.sR.qs1, SVE1);
+  bliski(o.dmg, 673373.604204);
+  bliski(o.net, 0.4925812331004522);
 });

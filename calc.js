@@ -144,3 +144,23 @@ let SKL=null,SKOFF={};
 const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+l*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
 const ECOD={companies:["Companies limit",1],production:["Production",3],management:["Management",1]};
 const ecoVal=(k,l)=>({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k];
+// ---- Ekonomija: najisplativiji proizvod i država po firmi ----
+// lični rad: energija se puni po satu, svaki rad troši 10 i daje PP koliko je production skil;
+// radiš u svojoj firmi koja najviše plaća po PP, sa proizvodom i bonusom koje sad ima
+let SELFM=1;
+// posao kod drugog: energija se troši 10 po radu, rad daje PP kao production skil, plata je najbolja ponuda za koju ispunjavaš uslove
+// JOBM: koliko se menja posao kod drugog kad menjaš energiju ili eko proizvodnju (samo tokom traženja skilova)
+let JOBM=1;
+function jobInc(){const E=D.econ,SK=E&&E.sk;if(!SK)return 0;return JOBM*(SK.enR||0)*24/10*(SK.prod||0)*(E.jobW||0)}
+function radInc(){return selfInc()+jobInc()}
+function selfInc(){const E=D.econ,SK=E&&E.sk;if(!SK||!D.firms||!D.firms.length)return 0;
+  const best=Math.max(0,...D.firms.map(f=>(1+(f.bonus||0)/100)*ecVpp(E,f.item)));return SELFM*(SK.entR||0)*24/10*(SK.prod||0)*best}
+// iste cene kao „Firme uživo“: proizvod po najboljoj kupovnoj ponudi, sirovina po najjeftinijoj prodajnoj (kad imamo knjigu naloga)
+const ecSell=(E,i)=>{const b=(E.book||{})[i];return b&&b.bid!=null?b.bid:(E.prices[i]||0)},ecBuy=(E,i)=>{const b=(E.book||{})[i];return b&&b.ask!=null?b.ask:(E.prices[i]||0)};
+function ecVpp(E,it){const x=E.items[it];if(!x)return 0;return(ecSell(E,it)-Object.entries(x.needs).reduce((t,[i,q])=>t+ecBuy(E,i)*q,0))/x.pp}
+// dnevni račun firme, izdvojen iz loadUser; izrazi su isti kao tamo, bez izmena
+function firmDay(lvl,h,v){
+  const wPP=h&&h.production!=null?24*h.production:null,wage=h&&h.wageCost!=null?24*((h.wageCost||0)+(h.managerCost||0)):null;
+  const mot=24*lvl,motorDay=mot*v,workGross=wPP!=null?wPP*v:0,net=motorDay+workGross-(wage||0);
+  return {mot,wPP,wage,motorDay,workGross,net};
+}

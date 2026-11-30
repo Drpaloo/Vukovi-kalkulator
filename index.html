@@ -1369,20 +1369,6 @@ plRun.addEventListener("click",async()=>{
   }finally{NETMIN=0;RECK="";plRun.disabled=false}});
 // ---- Plan: isplati li se pomeriti eko skil za nivo gore ili dole ----
 // po nivou (API gameConfig.skills, 25-26.11.2026): companies +1 firma (2+n), energy 100+10n, production 30+3n (PP po radu), management 1+n (stat; +2% učinka radnika po poenu stata). Entrepreneurship više ne postoji.
-// ---- Ekonomija: najisplativiji proizvod i država po firmi ----
-// lični rad: energija se puni po satu, svaki rad troši 10 i daje PP koliko je production skil;
-// radiš u svojoj firmi koja najviše plaća po PP, sa proizvodom i bonusom koje sad ima
-let SELFM=1;
-// posao kod drugog: energija se troši 10 po radu, rad daje PP kao production skil, plata je najbolja ponuda za koju ispunjavaš uslove
-// JOBM: koliko se menja posao kod drugog kad menjaš energiju ili eko proizvodnju (samo tokom traženja skilova)
-let JOBM=1;
-function jobInc(){const E=D.econ,SK=E&&E.sk;if(!SK)return 0;return JOBM*(SK.enR||0)*24/10*(SK.prod||0)*(E.jobW||0)}
-function radInc(){return selfInc()+jobInc()}
-function selfInc(){const E=D.econ,SK=E&&E.sk;if(!SK||!D.firms||!D.firms.length)return 0;
-  const best=Math.max(0,...D.firms.map(f=>(1+(f.bonus||0)/100)*ecVpp(E,f.item)));return SELFM*(SK.entR||0)*24/10*(SK.prod||0)*best}
-// iste cene kao „Firme uživo“: proizvod po najboljoj kupovnoj ponudi, sirovina po najjeftinijoj prodajnoj (kad imamo knjigu naloga)
-const ecSell=(E,i)=>{const b=(E.book||{})[i];return b&&b.bid!=null?b.bid:(E.prices[i]||0)},ecBuy=(E,i)=>{const b=(E.book||{})[i];return b&&b.ask!=null?b.ask:(E.prices[i]||0)};
-function ecVpp(E,it){const x=E.items[it];if(!x)return 0;return(ecSell(E,it)-Object.entries(x.needs).reduce((t,[i,q])=>t+ecBuy(E,i)*q,0))/x.pp}
 const ITN={lightAmmo:"Light ammo",ammo:"Ammo",heavyAmmo:"Heavy ammo",steel:"Steel",concrete:"Concrete",limestone:"Limestone",bread:"Bread",grain:"Grain",livestock:"Livestock",lead:"Lead",petroleum:"Petroleum",oil:"Oil",cocain:"Pill",coca:"Mysterious plant",wood:"Wood",paper:"Paper"},itName=it=>ITEM[it]||ITN[it]||it;
 ecRun.addEventListener("click",()=>{const E=D.econ;if(!E||!D.firms.length){ecSum.textContent=D.firms.length?"Nema podataka o ekonomiji.":"Nemaš aktivnih firmi.";return}
   const SK=E.sk||{},mv=5*(E.prices.concrete||0),items=Object.keys(E.items).filter(it=>ecVpp(E,it)>0),stamp=PRT&&PRT.at?new Date(PRT.at).toLocaleTimeString("sr-Latn"):"nepoznato";
@@ -1619,9 +1605,8 @@ async function loadUser(name){
     for(const c of comps){const lvl=c.activeUpgradeLevels?.automatedEngine||0,it=c.itemCode,v=vpp(it),rg=await region(c.region);
       let ro=null;if(KEY)try{ro=await api("employee.getCompanyRoster",{companyId:c._id},true)}catch(e){rosterFail++}
       const h=ro&&ro.hourly,emps=(ro&&ro.employees)||[];
-      const wPP=h&&h.production!=null?24*h.production:null,wage=h&&h.wageCost!=null?24*((h.wageCost||0)+(h.managerCost||0)):null;
+      const {wPP,wage,mot,motorDay,workGross,net}=firmDay(lvl,h,v);
       const sp=emps.length?emps.reduce((t,e)=>t+((e.specializations||{})[it]||0),0)/emps.length:null;
-      const mot=24*lvl,motorDay=mot*v,workGross=wPP!=null?wPP*v:0,net=motorDay+workGross-(wage||0);
       firms.push({id:c._id,name:c.name,item:it,bonus:0,engine:lvl,mot,wPP,wage,n:h?emps.length:null,cap:h?h.cap:null,spec:sp,stor:c.production||0,storCap:200*(c.activeUpgradeLevels?.storage||0),full:!!c.isFull,vpp:v,motorDay,workGross,perDay:net,country:rg.country,dep:null});
       engines+=motorDay;workNet+=workGross-(wage||0);wages+=wage||0}
     step("Učitavam aktivne bitke…");

@@ -1,6 +1,6 @@
 // calc.js — formule kalkulatora (šteta u bitci, oprema, cene, ...), premeštene iz index.html bez izmena.
 // Učitava ga index.html običnim <script src="calc.js"> pre glavne skripte; deli globalni opseg sa njom.
-// Pri učitavanju samo se deklariše (const/let/function): ništa se ne poziva i ne čita se DOM.
+// Pri učitavanju nema pristupa DOM-u; samo se deklariše, a jedino se čita localStorage unutar try/catch, doslovno iz originala.
 const FALLBACK={updatedAt:null,me:{country:null,mu:null,hq:4,allies:[]},activeBattles:[],firmsTotal:0,firmsEngines:0,firmsWorkers:0,wagesPaid24h:0,firms:[],
   prices:{steak:4.07,ask_bread:1.98,ask_cookedFish:8.84,ask_lightAmmo:0.205,ask_ammo:0.84,ask_heavyAmmo:3.3,ask_cocain:41.9,case1:3.91,case2:24.8},
   week:{hits:1099,dmg:4640183,case1:145,case2:2,bounty:116.6,contract:100.2,bountyPer1k:0.0467},battles:[],

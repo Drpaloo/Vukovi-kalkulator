@@ -21,8 +21,8 @@ Za svaku veću promenu redom:
 - Svaka izmena formule počinje testom koji pada na trenutnom kodu, pa tek onda menjanje koda.
 - Izvor svake vrednosti ide u `IZVORI.md` (zvaničan API, ekran igre, zajednica ili neprovereno).
 - Ako formula nema izvor, u test ide karakterizacioni test (zaključava današnji rezultat) sa komentarom „nije nezavisno provereno”.
-- Test komanda: `node --test test/` (Node 22, bez `npm install`).
-- Pre tvrdnje „gotovo” pokreni `node --test test/`, otvori stranicu u browseru i proveri da nema grešaka u konzoli.
+- Test komanda: `node --test "test/*.test.js"` (Node 22, bez `npm install`).
+- Pre tvrdnje „gotovo” pokreni `node --test "test/*.test.js"`, otvori stranicu u browseru i proveri da nema grešaka u konzoli.
 
 ## Ograničenja
 - Bez build koraka, bez `npm`, bez biblioteka i bez servera. Stranica mora da radi otvaranjem `index.html` i preko GitHub Pages.

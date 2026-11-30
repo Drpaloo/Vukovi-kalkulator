@@ -17,8 +17,8 @@ Za svaku veću promenu redom:
 7. `superpowers:verification-before-completion` pre svake tvrdnje da je posao gotov.
 
 ## Formule i testovi
-- U `calc.js` žive četiri testirane oblasti: šteta u bitci, skilovi, firme i plate, dnevni obračun (`calc`). `calc()` poziva `poolAuto`, koji je još u `index.html`.
-- U `index.html` su, bez testova, ostali: `bestBuild`/`bestBuild0`, `bestDay`, `tuneQ`, `poolAuto`/`poolAt`/`poolRounds`, `planEval`/`metaFor` sa `XPL`/`META` i ostala matematika vezana za prikaz.
+- U `calc.js` žive testirane oblasti: šteta u bitci, skilovi, firme i plate, dnevni obračun (`calc`) i preporuka builda (`bestBuild`, `bestDay`, `tuneQ`, `poolAuto`).
+- U `index.html` su, bez testova, ostali: `planEval`/`metaFor` sa `XPL`/`META` i ostala matematika vezana za prikaz.
 - Pre izmene formule koja je još u `index.html`, prvo je doslovno premesti u `calc.js` i pokrij testom, pa tek onda menjaj.
 - Formule se ne dupliraju između `index.html` i `calc.js`.
 - Kad se `calc.js` menja, podigni broj `?v=` u `<script src="calc.js?v=N">` u `index.html` (GitHub Pages keširaju oko 10 minuta).

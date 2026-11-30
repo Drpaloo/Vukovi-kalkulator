@@ -26,7 +26,7 @@ Kalkulator ratnog budžeta za igru [WarEra](https://app.warera.io). Upišeš ime
 - Procene nisu garantovana zarada. Izvori i formule: [IZVORI.md](IZVORI.md).
 
 ## Testovi
-Četiri testirane oblasti (šteta u bitci, skilovi, firme i plate, dnevni obračun `calc`) žive u `calc.js` (klasičan skript, deli globalni opseg sa `index.html`), a testovi u `test/`. U `index.html` su još bez testova `bestBuild`/`bestBuild0`, `bestDay`, `tuneQ`, `poolAuto`/`poolAt`/`poolRounds`, `planEval`/`metaFor` i ostala matematika vezana za prikaz. Pokretanje: `node --test "test/*.test.js"` (Node 22, bez `npm install`). GitHub Actions pokreće iste testove na svaki push i PR.
+Testirane oblasti (šteta u bitci, skilovi, firme i plate, dnevni obračun `calc` i preporuka builda `bestBuild`, `bestDay`, `tuneQ`, `poolAuto`) žive u `calc.js` (klasičan skript, deli globalni opseg sa `index.html`), a testovi u `test/`. U `index.html` su još bez testova `planEval`/`metaFor` i ostala matematika vezana za prikaz. Pokretanje: `node --test "test/*.test.js"` (Node 22, bez `npm install`). GitHub Actions pokreće iste testove na svaki push i PR.
 
 ## Objavljivanje
 GitHub Pages: Settings > Pages > Deploy from branch > `main` / root.

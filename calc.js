@@ -135,3 +135,12 @@ function sess(s,w,a,ammo,pmult,health,meals,q){
 const armOf=s=>s.arm&&SLOTS.every(k=>s.arm[k]!=null)?Object.fromEntries(SLOTS.map(k=>[k,+s.arm[k]])):+s.armor;
 
 function incBC(dmg,s){const k=s.ct??0,cap=k>0?Math.min(dmg,s.cap??Infinity):0;return cap/1000*k+(dmg-cap)/1000*(s.bp??0)}
+const SKD={attack:["attack",100,25,"Attack"],precision:["precision",50,5,"Precision"],cc:["criticalChance",10,5,"Crit. chance"],cd:["criticalDamages",100,20,"Crit. damages"],
+  armor:["armor",0,6,"Armor"],dodge:["dodge",0,4,"Dodge"],health:["health",100,10,"Health"],hunger:["hunger",4,1,"Hunger"],loot:["lootChance",5,2,"Loot chance"]};
+// redosled prikaza kao u igri (Fight skills, pa Economic skills); računanje i dalje ide po SKK/ECK
+const SKV=["attack","precision","cc","cd","armor","dodge","health","loot","hunger"],EKV=["energy","production","companies","management"];
+// nivo skila iz API-ja (SKL) kad ga imamo; prestiž dodaje vrednost bez poena, pa ga čuvamo kao pomak (SKOFF)
+let SKL=null,SKOFF={};
+const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+l*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
+const ECOD={companies:["Companies limit",1],production:["Production",3],management:["Management",1]};
+const ecoVal=(k,l)=>({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k];

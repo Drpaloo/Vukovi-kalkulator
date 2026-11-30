@@ -1172,13 +1172,6 @@ function casePanel(){
     RAR.map((n,r)=>`<tr><td>${rn(r,n)}</td><td class="n">${fmt(CRAFT[r]*m.scraps.bid,1)}</td><td class="n">${fmt(CRAFT[r]*m.scraps.bid*0.95,2)}</td>${cell(WCODE[r])}${SLOTS.map(x=>cell(x+(r+1))).join("")}</tr>`).join("");
 }
 // skilovi: vrednost po nivou (gameConfig), nivo n košta n poena
-const SKD={attack:["attack",100,25,"Attack"],precision:["precision",50,5,"Precision"],cc:["criticalChance",10,5,"Crit. chance"],cd:["criticalDamages",100,20,"Crit. damages"],
-  armor:["armor",0,6,"Armor"],dodge:["dodge",0,4,"Dodge"],health:["health",100,10,"Health"],hunger:["hunger",4,1,"Hunger"],loot:["lootChance",5,2,"Loot chance"]};
-// redosled prikaza kao u igri (Fight skills, pa Economic skills); računanje i dalje ide po SKK/ECK
-const SKV=["attack","precision","cc","cd","armor","dodge","health","loot","hunger"],EKV=["energy","production","companies","management"];
-// nivo skila iz API-ja (SKL) kad ga imamo; prestiž dodaje vrednost bez poena, pa ga čuvamo kao pomak (SKOFF)
-let SKL=null,SKOFF={};
-const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+l*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
 function skInit(){const L=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.freePts??FALLBACK.freePts??0;
   skNote.textContent=`Menjam borbene i ekonomske skilove zajedno, a oprema se bira posebno za svaki raspored. Build mora da ti ostavi bar onoliki plus koliki upišeš ispod.${free?` Imaš ${free} neraspoređenih poena.`:""} Predlog mora da bude bolji za slabu (40%), srednju (70%) i jaku (100%) bitku i za onu koju si izabrao, jer skilove možeš da menjaš tek posle 7 dana. Reset predlažem tek kad je dobitak bar 5% u svakoj.`;
   if(!tSk.dataset.done)tSk.innerHTML=`<tr><th>Skil</th><th class="n">Nivo</th><th class="n">Vrednost</th></tr>`+SKK.map(k=>`<tr><td>${SKD[k][3]}</td><td class="n">${L[k]}</td><td class="n">${BASE[k]}</td></tr>`).join("")}
@@ -1376,8 +1369,6 @@ plRun.addEventListener("click",async()=>{
   }finally{NETMIN=0;RECK="";plRun.disabled=false}});
 // ---- Plan: isplati li se pomeriti eko skil za nivo gore ili dole ----
 // po nivou (API gameConfig.skills, 25-26.11.2026): companies +1 firma (2+n), energy 100+10n, production 30+3n (PP po radu), management 1+n (stat; +2% učinka radnika po poenu stata). Entrepreneurship više ne postoji.
-const ECOD={companies:["Companies limit",1],production:["Production",3],management:["Management",1]};
-const ecoVal=(k,l)=>({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k];
 // ---- Ekonomija: najisplativiji proizvod i država po firmi ----
 // lični rad: energija se puni po satu, svaki rad troši 10 i daje PP koliko je production skil;
 // radiš u svojoj firmi koja najviše plaća po PP, sa proizvodom i bonusom koje sad ima

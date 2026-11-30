@@ -133,6 +133,21 @@ function sess(s,w,a,ammo,pmult,health,meals,q){
 }
 // boja svakog dela: s.arm ako postoji (stari deljeni izbori ga nemaju, pa važi jedna boja s.armor za ceo set)
 const armOf=s=>s.arm&&SLOTS.every(k=>s.arm[k]!=null)?Object.fromEntries(SLOTS.map(k=>[k,+s.arm[k]])):+s.armor;
+function calc(s){
+  const P=prices(),pill=s.burst||s.pill==="yes";
+  const m1=BASE.hunger+Math.floor(BASE.hunger*.1*8);
+  // burst: samo zaliha, pun health (bez regenerisanja) i puna traka gladi (hunger obroka), uvek pod pill-om
+  const a=s.burst?sess(s,+s.weap,armOf(s),s.ammo,1.6,BASE.health,BASE.hunger,s.qs1||(s.q1??50)/100):sess(s,+s.weap,armOf(s),s.ammo,pill?1.6:1,BASE.health*1.8,m1,s.qs1||(s.q1??50)/100);
+  const b=null; // druga sesija ne postoji; ostatak health-a objašnjava odeljak Pill debuff / preliv
+  const S=[a,b].filter(Boolean), sum=k=>S.reduce((t,x)=>t+x[k],0);
+  const h=sum("h"),dmg=sum("dmg"),meals=sum("meals");
+  const num=(el,d)=>{const v=parseFloat(String(el.value).replace(",","."));return isFinite(v)&&v>=0?v:d};
+  // u burstu nema dnevnih prihoda (firme, rad, wooden case), samo ono što donese sam naleti
+  const inc={firms:s.burst?0:firmMan.value===""?D.firmsTotal:num(firmMan,D.firmsTotal),rad:s.burst?0:radInc(),cases:sum("landed")*(BASE.loot/100*P.c1+BASE.loot/1e4*P.c2),wooden:s.burst?0:woodIn.value!==""?num(woodIn,0):woodAuto(),pool:poolIn.value!==""?num(poolIn,0):poolAuto(dmg),scrap:sum("scrap"),bounty:incBC(dmg,s)};
+  const out={weapon:sum("weapon"),armor:sum("armor"),food:meals*P.food[s.food],ammo:sum("ammo"),pill:pill?P.pill:0};
+  const I=Object.values(inc).reduce((x,y)=>x+y,0),O=Object.values(out).reduce((x,y)=>x+y,0);
+  return{h,meals,dmg,Y:a.Y,st:a.st,aE:a.aE,dE:a.dE,hpHit:a.hpHit,wCost:a.wCost,setCost:a.setCost,s1:a,s2:b,inc,out,I,O,net:I-O};
+}
 
 function incBC(dmg,s){const k=s.ct??0,cap=k>0?Math.min(dmg,s.cap??Infinity):0;return cap/1000*k+(dmg-cap)/1000*(s.bp??0)}
 const SKD={attack:["attack",100,25,"Attack"],precision:["precision",50,5,"Precision"],cc:["criticalChance",10,5,"Crit. chance"],cd:["criticalDamages",100,20,"Crit. damages"],

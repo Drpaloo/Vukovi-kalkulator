@@ -593,7 +593,7 @@ tr.cur td{background:var(--brass-soft)}
   </div>
 </div>
 
-<script src="calc.js"></script>
+<script src="calc.js?v=1"></script>
 <script>
 
 function seg(id,opts){document.getElementById(id).innerHTML=Object.entries(opts).map(([k,v])=>`<input type="radio" name="${id}" id="${id}-${k}" value="${k}"><label for="${id}-${k}">${v}</label>`).join("")}
@@ -1351,6 +1351,7 @@ plRun.addEventListener("click",async()=>{
         put.length?`Imaš ${fr} slobodnih poena. Bez reseta stavi: ${put.join(", ")}${left?`, a ${left} ${left===1?"poen čuvaj":"poena čuvaj"} za sledeći nivo`:""}. Šteta raste na oko ${fk(c0.dmg)} dnevno. Kad uradiš reset, svi poeni idu po planu iz tabele gore.`
         :`Imaš ${fr} slobodnih poena, ali nijedan sledeći nivo skila ne staje u njih ili ne diže štetu. Čuvaj ih.`}
   }finally{NETMIN=0;RECK="";plRun.disabled=false}});
+// ---- Ekonomija (prikaz): formule su u calc.js ----
 const ITN={lightAmmo:"Light ammo",ammo:"Ammo",heavyAmmo:"Heavy ammo",steel:"Steel",concrete:"Concrete",limestone:"Limestone",bread:"Bread",grain:"Grain",livestock:"Livestock",lead:"Lead",petroleum:"Petroleum",oil:"Oil",cocain:"Pill",coca:"Mysterious plant",wood:"Wood",paper:"Paper"},itName=it=>ITEM[it]||ITN[it]||it;
 ecRun.addEventListener("click",()=>{const E=D.econ;if(!E||!D.firms.length){ecSum.textContent=D.firms.length?"Nema podataka o ekonomiji.":"Nemaš aktivnih firmi.";return}
   const SK=E.sk||{},mv=5*(E.prices.concrete||0),items=Object.keys(E.items).filter(it=>ecVpp(E,it)>0),stamp=PRT&&PRT.at?new Date(PRT.at).toLocaleTimeString("sr-Latn"):"nepoznato";

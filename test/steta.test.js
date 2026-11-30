@@ -44,6 +44,19 @@ test("preciznost preko 100 prelazi u napad", () => { // zaključano 30. 11. 2026
   blizu(st.atk, 577.5, "atk zaključano");
 });
 
+test("crit chance preko 100 prelazi u crit damage", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  postavi(ctx, "BASE", { ...izracunaj(ctx, "BASE"), cc: 100 });
+  // najjače oružje (boja 5), sva oprema boje 5 (šlem daje crit damage), kvalitet 0,5, bez sopstvene opreme
+  const st = izracunaj(ctx, "stats(5,5,0.5,false)");
+  const B = izracunaj(ctx, "BASE");
+  const visak = B.cc + st.P.weapon.cc - 100;
+  assert.equal(st.cc, 100);
+  blizu(visak, 45.5, "višak crit chancea");
+  blizu(st.cd, B.cd + st.P.helmet.v + visak * 4, "cd");
+  blizu(st.cd, 557.5, "cd zaključano");
+});
+
 test("sess karakterizacija", () => { // zaključano 30. 11. 2026, nije nezavisno provereno
   const ctx = napravi();
   const r = izracunaj(ctx, 'sess({bonus:0,food:"bread",mine:"no"},2,2,"ammo",1,120,6,0.5)');

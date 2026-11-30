@@ -6,7 +6,7 @@ Datum: 30. 11. 2026. Status: odobren 30. 11. 2026.
 Kalkulator („Gabonac matematičar”, `index.html`, ~1.900 linija, 120 funkcija) nema nijedan test. Svaka izmena formule (štete, plata, PP, skilova) može tiho da pokvari nešto drugo, a MU Vukovi donosi odluke na osnovu tih brojeva. Cilj je da od sada svaki rad na projektu ide kroz isti postupak: dogovor → plan → test pa kod → nezavisan pregled → dokaz da radi. Za to su potrebni testovi koji se pokreću jednom komandom i na GitHubu posle svakog pusha.
 
 ## Ciljevi
-1. `CLAUDE.md` u repou koji opisuje obavezan postupak rada (8 veština, redosled, srpski jezik, grana + PR).
+1. `CLAUDE.md` u repou koji opisuje obavezan postupak rada (8 veština u 7 koraka, redosled, srpski jezik, grana + PR).
 2. Formule premeštene **doslovno** iz `index.html` u novi `calc.js`, koji stranica učitava sa `<script src="calc.js">` pre glavnog skripta.
 3. Node testovi (`node --test`, bez biblioteka i bez `npm install`) za četiri oblasti: skilovi, firme i plate, šteta u bitci, dnevni obračun.
 4. GitHub Actions pokreće testove na svaki push i PR.
@@ -50,7 +50,7 @@ test/skilovi.test.js
 test/firme.test.js
 test/steta.test.js
 test/dnevni.test.js
-.github/workflows/testovi.yml   (node --test na push i pull_request)
+.github/workflows/testovi.yml   (node --test "test/*.test.js" na push i pull_request)
 CLAUDE.md
 docs/superpowers/specs/…, docs/superpowers/plans/…
 ```
@@ -89,6 +89,9 @@ Posle premeštanja: stranica se otvori u browseru (lokalno), učita se igrač �
 - `main` nema `.github/` ni `data/` (ni postojeći GitHub zadatak koji piše u `main`); stranica traži `data/*.json` i tiho nastavlja bez njih. Novi `testovi.yml` je jedini workflow; `data/` nije deo ovog zadatka. *(provereno)*
 - Na GitHubu postoji više starih grana `claude/*` i `arhiva-kalkulator`; nova grana se pravi od trenutnog `main` (c69a204). *(moja odluka)*
 - Formula plate iz `IZVORI.md` („Production ÷ 4 × vrednost PP × očekivanje”) ne postoji u kodu; plata se čita direktno iz API-ja (`wageCost`). Zato se ne testira; beleži se kao napomena.
+
+## Odloženo
+- `bestDay`, `bestBuild` i `poolAuto` odloženi su za naknadni zadatak (odluka 30. 11. 2026); nisu premešteni u `calc.js` ni testirani u ovoj grani. `calc()` poziva `poolAuto`, koji ostaje u `index.html`.
 
 ## Ostavljeno graditelju
 - Tačan spisak funkcija i tabela (prati se zavisnost od četiri oblasti).

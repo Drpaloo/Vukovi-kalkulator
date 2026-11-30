@@ -1,5 +1,7 @@
 name: Testovi
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   testovi:
     runs-on: ubuntu-latest

@@ -54,7 +54,7 @@ test/dnevni.test.js
 CLAUDE.md
 docs/superpowers/specs/…, docs/superpowers/plans/…
 ```
-`package.json` se dodaje samo ako zatreba za `npm test`; poželjno bez njega (`node --test test/`).
+`package.json` se dodaje samo ako zatreba za `npm test`; poželjno bez njega (`node --test "test/*.test.js"`).
 
 ### Šta ide u calc.js
 - Tabele podataka igre koje formule čitaju (npr. `FALLBACK`, `WOOD`, `BASE`, `SLOTS`, `AMMOM`, `FOODHP`, `CRAFT`, `STEEL`, `WCODE`, `CW`, `XPL`, `META`…) — tačan spisak se utvrđuje praćenjem zavisnosti četiri oblasti u planu.
@@ -80,7 +80,7 @@ Posle premeštanja: stranica se otvori u browseru (lokalno), učita se igrač �
 
 ### CLAUDE.md (sadržaj ukratko)
 - Jezik: srpski, latinica, za razgovor, dokumente, commit poruke.
-- Postupak: `brainstorming` → `writing-plans` → `executing-plans` sa `test-driven-development` → `systematic-debugging` za svaku grešku → `requesting-code-review` (poseban agent) → `receiving-code-review` → `verification-before-completion` (pokrenuti `node --test test/` i proveriti sajt pre tvrdnje „gotovo”).
+- Postupak: `brainstorming` → `writing-plans` → `executing-plans` sa `test-driven-development` → `systematic-debugging` za svaku grešku → `requesting-code-review` (poseban agent) → `receiving-code-review` → `verification-before-completion` (pokrenuti `node --test "test/*.test.js"` i proveriti sajt pre tvrdnje „gotovo”).
 - Formule žive u `calc.js`; svaka izmena formule počinje testom; izvor svake vrednosti ide u `IZVORI.md`.
 - Bez build koraka, bez biblioteka trećih strana, jedini spoljni zahtevi na `api2.warera.io`.
 - Grana + PR; `main` se ne menja direktno.

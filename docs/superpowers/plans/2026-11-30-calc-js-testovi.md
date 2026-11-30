@@ -39,7 +39,7 @@
 **Interfejsi:** nema.
 
 - [ ] **Korak 1:** `git switch -c calc-js-testovi`
-- [ ] **Korak 2: Napiši `CLAUDE.md`** sa odeljcima: „Jezik” (srpski, latinica, i za commit poruke), „Postupak rada” (redom: brainstorming → writing-plans → executing-plans uz test-driven-development → systematic-debugging za svaku grešku → requesting-code-review preko posebnog agenta → receiving-code-review → verification-before-completion), „Formule i testovi” (formule žive u `calc.js`; svaka izmena formule počinje testom koji pada; izvor vrednosti ide u `IZVORI.md`; pre tvrdnje „gotovo” pokreni `node --test test/` i proveri stranicu u browseru bez grešaka u konzoli), „Ograničenja” (iz Globalnih ograničenja: bez build koraka i biblioteka, jedini API `api2.warera.io`, nema dupliranih deklaracija između `calc.js` i `index.html`), „Git” (grana + PR, bez direktnih izmena `main`).
+- [ ] **Korak 2: Napiši `CLAUDE.md`** sa odeljcima: „Jezik” (srpski, latinica, i za commit poruke), „Postupak rada” (redom: brainstorming → writing-plans → executing-plans uz test-driven-development → systematic-debugging za svaku grešku → requesting-code-review preko posebnog agenta → receiving-code-review → verification-before-completion), „Formule i testovi” (formule žive u `calc.js`; svaka izmena formule počinje testom koji pada; izvor vrednosti ide u `IZVORI.md`; pre tvrdnje „gotovo” pokreni `node --test "test/*.test.js"` i proveri stranicu u browseru bez grešaka u konzoli), „Ograničenja” (iz Globalnih ograničenja: bez build koraka i biblioteka, jedini API `api2.warera.io`, nema dupliranih deklaracija između `calc.js` i `index.html`), „Git” (grana + PR, bez direktnih izmena `main`).
 - [ ] **Korak 3: Provera:** `grep -c "verification-before-completion\|node --test\|api2.warera.io" CLAUDE.md` → najmanje 3.
 - [ ] **Korak 4: Commit:** `git add CLAUDE.md docs/ && git commit -m "Pravila rada (CLAUDE.md), dizajn i plan za calc.js i testove"`
 
@@ -65,10 +65,10 @@
   - `incBC kontrakt iznad capa` → `incBC(5000,{ct:0.1,cap:2000,bp:0.05})` = `0.35`
   - `preciznost preko 100 prelazi u napad` → uz `postavi(ctx,"BASE",{...BASE,precision:100})` i rukavice koje daju preciznost: `stats(...).prec === 100` i `atk` veći od osnovnog za `(višak)*4`; tačne vrednosti uzmi iz jednog poziva i zaključaj
   - `sess karakterizacija` → za `s={bonus:0,food:"bread",mine:"no"}` (dopuni poljima koje `sess` traži), `sess(s,2,2,"ammo",1,120,6,0.5)`: zaključaj `dmg`, `h`, `Y`, `hpHit`, `weapon`, `armor`, `ammo` na 6 decimala (`assert.ok(Math.abs(x-oček)<1e-6)`)
-- [ ] **Korak 2:** `node --test test/` → PAD (nema `calc.js`).
+- [ ] **Korak 2:** `node --test "test/*.test.js"` → PAD (nema `calc.js`).
 - [ ] **Korak 3:** Napravi `calc.js` sa zaglavnim komentarom (šta je fajl, da ga učitava `index.html`, da se pri učitavanju ništa ne izvršava), **iseci** blokove bez izmene, dodaj `<script src="calc.js">` i napiši `test/okruzenje.js` po interfejsu. `calc` (729–743) i dalje ostaje u `index.html` do Zadatka 5 — proveri da `index.html` i dalje radi jer je `calc` definisan posle blokova koje koristi.
-- [ ] **Korak 4:** `node --test test/` → svi prolaze.
-- [ ] **Korak 5:** `.github/workflows/testovi.yml`: na `push` i `pull_request`, `ubuntu-latest`, `actions/checkout@v4`, `actions/setup-node@v4` sa `node-version: 22`, korak `node --test test/`.
+- [ ] **Korak 4:** `node --test "test/*.test.js"` → svi prolaze.
+- [ ] **Korak 5:** `.github/workflows/testovi.yml`: na `push` i `pull_request`, `ubuntu-latest`, `actions/checkout@v4`, `actions/setup-node@v4` sa `node-version: 22`, korak `node --test "test/*.test.js"`.
 - [ ] **Korak 6: Provera stranice:** `python3 -m http.server` u repou, otvori `http://localhost:8000/`; tab Danas i Preporuka za „Drpalo”, konzola bez grešaka, preporučeni build i šteta isti kao na živom sajtu.
 - [ ] **Korak 7: Commit:** `git add -A && git commit -m "calc.js i testovi: šteta u bitci; GitHub Actions"`
 
@@ -89,7 +89,7 @@
   - `skLv iz BASE kad nema SKL` → uz podrazumevani `BASE` (attack 325): `skLv('attack') === 9` (zaključano)
 - [ ] **Korak 2:** `node --test test/skilovi.test.js` → PAD (`ecoVal` nije definisan).
 - [ ] **Korak 3:** Iseci pomenute linije iz `index.html` u `calc.js` bez izmene.
-- [ ] **Korak 4:** `node --test test/` → svi prolaze.
+- [ ] **Korak 4:** `node --test "test/*.test.js"` → svi prolaze.
 - [ ] **Korak 5: Provera stranice:** tab Skilovi; konzola bez grešaka, vrednosti skilova iste kao na `drpaloo.github.io/Vukovi-kalkulator`.
 - [ ] **Korak 6: Commit:** `git add -A && git commit -m "calc.js: skilovi"`
 
@@ -113,7 +113,7 @@
   - `selfInc sa firmom` → `D.econ={sk:{entR:10,prod:30},items:{bread:{needs:{},pp:1}},prices:{bread:2},book:{}}`, `D.firms=[{item:'bread',bonus:0}]` → `selfInc() === 1440`; `jobInc` sa `sk:{enR:10,prod:30}`, `jobW:0.1` → `72` (zaključano)
 - [ ] **Korak 2:** `node --test test/firme.test.js` → PAD.
 - [ ] **Korak 3:** Premesti blok i napravi `firmDay` po interfejsu; izmeni `loadUser`.
-- [ ] **Korak 4:** `node --test test/` → svi prolaze.
+- [ ] **Korak 4:** `node --test "test/*.test.js"` → svi prolaze.
 - [ ] **Korak 5: Provera stranice:** učitaj „Drpalo”, tab sa firmama; konzola bez grešaka, brojevi firmi isti kao na živom sajtu.
 - [ ] **Korak 6: Commit:** `git commit -am "calc.js: firme i plate, firmDay"` (uz `git add test/firme.test.js`).
 
@@ -134,7 +134,7 @@
   - `karakterizacija` → za gornji `s` zaključaj `dmg`, `I`, `O`, `net` na 6 decimala
 - [ ] **Korak 2:** `node --test test/dnevni.test.js` → PAD.
 - [ ] **Korak 3:** Premesti `calc`.
-- [ ] **Korak 4:** `node --test test/` → svi prolaze.
+- [ ] **Korak 4:** `node --test "test/*.test.js"` → svi prolaze.
 - [ ] **Korak 5: Commit:** `git commit -am "calc.js: dnevni obračun"` (uz novi test).
 
 ### Task 6 (Zadatak 6): Dokaz „isti kod”, završna provera i PR
@@ -143,7 +143,7 @@
 
 - [ ] **Korak 1: Provera „isti kod”:** skripta uzme `git show c69a204:index.html` i za svaki red `calc.js` (osim zaglavnog komentara, praznih redova i tela `firmDay`) potvrdi da postoji u originalu; zatim potvrdi da su svi redovi originala prisutni u novom `index.html` ili `calc.js`, osim tri reda iz `loadUser` zamenjena pozivom `firmDay`. Očekivano: nula neobjašnjenih razlika.
 - [ ] **Korak 2:** `grep -n "^\(const\|let\|function\) " calc.js` i za svako ime proveri da nije deklarisano i u `index.html` → nula duplikata.
-- [ ] **Korak 3:** `node --test test/` → svi prolaze; stranica otvorena i preko servera i kao `file://`, konzola bez grešaka, „Drpalo” bez ključa: tabovi Danas, Preporuka, Skilovi, Firme isti kao na živom sajtu.
-- [ ] **Korak 4:** Dopuni `README.md` (odeljak „Testovi”: `node --test test/`, Node 22) i `IZVORI.md` (napomena da formula plate nije u kodu jer plata dolazi iz API-ja); commit.
+- [ ] **Korak 3:** `node --test "test/*.test.js"` → svi prolaze; stranica otvorena i preko servera i kao `file://`, konzola bez grešaka, „Drpalo” bez ključa: tabovi Danas, Preporuka, Skilovi, Firme isti kao na živom sajtu.
+- [ ] **Korak 4:** Dopuni `README.md` (odeljak „Testovi”: `node --test "test/*.test.js"`, Node 22) i `IZVORI.md` (napomena da formula plate nije u kodu jer plata dolazi iz API-ja); commit.
 - [ ] **Korak 5:** Pregled cele grane (posebni agent, superpowers:requesting-code-review), ispravke po superpowers:receiving-code-review.
 - [ ] **Korak 6:** `git push -u origin calc-js-testovi`, PR prema `main`; GitHub Actions zelen.

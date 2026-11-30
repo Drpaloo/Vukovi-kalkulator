@@ -92,6 +92,7 @@ Posle premeštanja: stranica se otvori u browseru (lokalno), učita se igrač �
 
 ## Odloženo
 - `bestDay`, `bestBuild` i `poolAuto` odloženi su za naknadni zadatak (odluka 30. 11. 2026); nisu premešteni u `calc.js` ni testirani u ovoj grani. `calc()` poziva `poolAuto`, koji ostaje u `index.html`.
+- Urađeno 30. 11. 2026 u `2026-11-30-preporuka-testovi`.
 
 ## Ostavljeno graditelju
 - Tačan spisak funkcija i tabela (prati se zavisnost od četiri oblasti).

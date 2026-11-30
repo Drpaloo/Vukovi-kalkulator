@@ -1,6 +1,6 @@
 # Dizajn: formule u calc.js + automatski testovi + pravila rada
 
-Datum: 30. 11. 2026. Status: nacrt, čeka odobrenje.
+Datum: 30. 11. 2026. Status: odobren 30. 11. 2026.
 
 ## Zašto
 Kalkulator („Gabonac matematičar”, `index.html`, ~1.900 linija, 120 funkcija) nema nijedan test. Svaka izmena formule (štete, plata, PP, skilova) može tiho da pokvari nešto drugo, a MU Vukovi donosi odluke na osnovu tih brojeva. Cilj je da od sada svaki rad na projektu ide kroz isti postupak: dogovor → plan → test pa kod → nezavisan pregled → dokaz da radi. Za to su potrebni testovi koji se pokreću jednom komandom i na GitHubu posle svakog pusha.

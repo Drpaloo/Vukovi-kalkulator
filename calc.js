@@ -1,6 +1,6 @@
 // calc.js — formule kalkulatora (šteta u bitci, oprema, cene, ...), premeštene iz index.html bez izmena.
 // Učitava ga index.html običnim <script src="calc.js"> pre glavne skripte; deli globalni opseg sa njom.
-// Pri učitavanju nema pristupa DOM-u; samo se deklariše, a jedino se čita localStorage unutar try/catch, doslovno iz originala.
+// Pri učitavanju nema pristupa DOM-u i ništa se ne poziva; samo se deklariše, uz dva doslovna pristupa localStorage-u (jedan removeItem, jedan getItem) unutar try/catch.
 const FALLBACK={updatedAt:null,me:{country:null,mu:null,hq:4,allies:[]},activeBattles:[],firmsTotal:0,firmsEngines:0,firmsWorkers:0,wagesPaid24h:0,firms:[],
   prices:{steak:4.07,ask_bread:1.98,ask_cookedFish:8.84,ask_lightAmmo:0.205,ask_ammo:0.84,ask_heavyAmmo:3.3,ask_cocain:41.9,case1:3.91,case2:24.8},
   week:{hits:1099,dmg:4640183,case1:145,case2:2,bounty:116.6,contract:100.2,bountyPer1k:0.0467},battles:[],
@@ -150,6 +150,7 @@ function calc(s){
 }
 
 function incBC(dmg,s){const k=s.ct??0,cap=k>0?Math.min(dmg,s.cap??Infinity):0;return cap/1000*k+(dmg-cap)/1000*(s.bp??0)}
+// skilovi: vrednost po nivou (gameConfig), nivo n košta n poena
 const SKD={attack:["attack",100,25,"Attack"],precision:["precision",50,5,"Precision"],cc:["criticalChance",10,5,"Crit. chance"],cd:["criticalDamages",100,20,"Crit. damages"],
   armor:["armor",0,6,"Armor"],dodge:["dodge",0,4,"Dodge"],health:["health",100,10,"Health"],hunger:["hunger",4,1,"Hunger"],loot:["lootChance",5,2,"Loot chance"]};
 // redosled prikaza kao u igri (Fight skills, pa Economic skills); računanje i dalje ide po SKK/ECK
@@ -157,6 +158,8 @@ const SKV=["attack","precision","cc","cd","armor","dodge","health","loot","hunge
 // nivo skila iz API-ja (SKL) kad ga imamo; prestiž dodaje vrednost bez poena, pa ga čuvamo kao pomak (SKOFF)
 let SKL=null,SKOFF={};
 const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+l*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
+// ---- Plan: isplati li se pomeriti eko skil za nivo gore ili dole ----
+// po nivou (API gameConfig.skills, 25-26.11.2026): companies +1 firma (2+n), energy 100+10n, production 30+3n (PP po radu), management 1+n (stat; +2% učinka radnika po poenu stata). Entrepreneurship više ne postoji.
 const ECOD={companies:["Companies limit",1],production:["Production",3],management:["Management",1]};
 const ecoVal=(k,l)=>({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k];
 // ---- Ekonomija: najisplativiji proizvod i država po firmi ----

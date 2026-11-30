@@ -20,7 +20,7 @@ Za svaku veću promenu redom:
 - Formule žive u `calc.js`. Ne dupliraju se u `index.html`.
 - Svaka izmena formule počinje testom koji pada na trenutnom kodu, pa tek onda menjanje koda.
 - Izvor svake vrednosti ide u `IZVORI.md` (zvaničan API, ekran igre, zajednica ili neprovereno).
-- Ako formula nema izvor, u test ide karakterizacioni test (zaključava današnji rezultat) sa komentarom „nije nezavisno provereno”.
+- Ako formula nema izvor, u test ide karakterizacioni test (zaključava današnji rezultat) sa komentarom u obliku `// zaključano <datum>, nije nezavisno provereno` (npr. `// zaključano 30. 11. 2026, nije nezavisno provereno`). „Provereno” smeju da tvrde samo testovi vrednosti potvrđenih u `IZVORI.md` (zvaničan / potvrđeno u igri).
 - Test komanda: `node --test "test/*.test.js"` (Node 22, bez `npm install`).
 - Pre tvrdnje „gotovo” pokreni `node --test "test/*.test.js"`, otvori stranicu u browseru i proveri da nema grešaka u konzoli.
 

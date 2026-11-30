@@ -1156,7 +1156,6 @@ function casePanel(){
   tDism.innerHTML=`<tr><th>Boja</th><th class="n">Scraps</th><th class="n">Kupi za scrap do</th><th class="n">Oružje</th>${SLOTS.map(x=>`<th class="n">${SLN[x]}</th>`).join("")}</tr>`+
     RAR.map((n,r)=>`<tr><td>${rn(r,n)}</td><td class="n">${fmt(CRAFT[r]*m.scraps.bid,1)}</td><td class="n">${fmt(CRAFT[r]*m.scraps.bid*0.95,2)}</td>${cell(WCODE[r])}${SLOTS.map(x=>cell(x+(r+1))).join("")}</tr>`).join("");
 }
-// skilovi: vrednost po nivou (gameConfig), nivo n košta n poena
 function skInit(){const L=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.freePts??FALLBACK.freePts??0;
   skNote.textContent=`Menjam borbene i ekonomske skilove zajedno, a oprema se bira posebno za svaki raspored. Build mora da ti ostavi bar onoliki plus koliki upišeš ispod.${free?` Imaš ${free} neraspoređenih poena.`:""} Predlog mora da bude bolji za slabu (40%), srednju (70%) i jaku (100%) bitku i za onu koju si izabrao, jer skilove možeš da menjaš tek posle 7 dana. Reset predlažem tek kad je dobitak bar 5% u svakoj.`;
   if(!tSk.dataset.done)tSk.innerHTML=`<tr><th>Skil</th><th class="n">Nivo</th><th class="n">Vrednost</th></tr>`+SKK.map(k=>`<tr><td>${SKD[k][3]}</td><td class="n">${L[k]}</td><td class="n">${BASE[k]}</td></tr>`).join("")}
@@ -1352,8 +1351,6 @@ plRun.addEventListener("click",async()=>{
         put.length?`Imaš ${fr} slobodnih poena. Bez reseta stavi: ${put.join(", ")}${left?`, a ${left} ${left===1?"poen čuvaj":"poena čuvaj"} za sledeći nivo`:""}. Šteta raste na oko ${fk(c0.dmg)} dnevno. Kad uradiš reset, svi poeni idu po planu iz tabele gore.`
         :`Imaš ${fr} slobodnih poena, ali nijedan sledeći nivo skila ne staje u njih ili ne diže štetu. Čuvaj ih.`}
   }finally{NETMIN=0;RECK="";plRun.disabled=false}});
-// ---- Plan: isplati li se pomeriti eko skil za nivo gore ili dole ----
-// po nivou (API gameConfig.skills, 25-26.11.2026): companies +1 firma (2+n), energy 100+10n, production 30+3n (PP po radu), management 1+n (stat; +2% učinka radnika po poenu stata). Entrepreneurship više ne postoji.
 const ITN={lightAmmo:"Light ammo",ammo:"Ammo",heavyAmmo:"Heavy ammo",steel:"Steel",concrete:"Concrete",limestone:"Limestone",bread:"Bread",grain:"Grain",livestock:"Livestock",lead:"Lead",petroleum:"Petroleum",oil:"Oil",cocain:"Pill",coca:"Mysterious plant",wood:"Wood",paper:"Paper"},itName=it=>ITEM[it]||ITN[it]||it;
 ecRun.addEventListener("click",()=>{const E=D.econ;if(!E||!D.firms.length){ecSum.textContent=D.firms.length?"Nema podataka o ekonomiji.":"Nemaš aktivnih firmi.";return}
   const SK=E.sk||{},mv=5*(E.prices.concrete||0),items=Object.keys(E.items).filter(it=>ecVpp(E,it)>0),stamp=PRT&&PRT.at?new Date(PRT.at).toLocaleTimeString("sr-Latn"):"nepoznato";

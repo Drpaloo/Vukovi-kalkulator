@@ -5,8 +5,8 @@
 | Skilovi, oprema, firme, bitke, cene | `https://api2.warera.io/trpc/` (zvaničan API) | zvaničan |
 | Vrednosti skilova (energy 100+10n, production 30+3n, management 1+n, companies 2+n) | API gameConfig, 25-26. 11. 2026 | zvaničan API |
 | Motor 24 PP/dan po nivou (nivo 7 = 168) | ekran igre (tooltip) | potvrđeno u igri |
-| PP radnika i plate firme | `employee.getCompanyRoster` (`hourly.production`, `hourly.wageCost`), traži ključ; nije u javnoj dokumentaciji | API, obračun igre, nije nezavisno proveren |
-| Formula plate (Production ÷ 4 × vrednost PP × očekivanje) | poređenje sa API `wage` za dva radnika, 26. 11. 2026 | potvrđeno na 2 primera |
+| PP radnika i plate firme | `employee.getCompanyRoster` (`hourly.production`; plata po danu = `24 × (hourly.wageCost + hourly.managerCost)`), traži ključ; nije u javnoj dokumentaciji | API, obračun igre, nije nezavisno proveren |
+| Formula plate (Production ÷ 4 × vrednost PP × očekivanje) | poređenje sa API `wage` za dva radnika, 26. 11. 2026; nije u kodu, plata se uzima direktno iz API-ja (`employee.getCompanyRoster`, `hourly.wageCost`) | potvrđeno na 2 primera |
 | Employee tax 17% | utiče na sreću (−tax² ÷ 60), ne na platu | zvaničan članak v0.28.3 |
 | Management +2% učinka po poenu stata | članak v0.27 i API productionBonus | zvaničan |
 | Formule štete i bonusa bitke | merenja u igri i zajednica (war-era.vercel.app/combat) | zajednica, delimično potvrđeno |
@@ -14,3 +14,5 @@
 | Lični rad, wooden case i pool loot | procena | okvirno |
 
 Kalkulator ne pretvara grešku API-ja u nulu: ako radnici ne stignu, to piše na stranici.
+
+Testovi označeni „zaključano” su karakterizacioni: zaključavaju današnji rezultat koda, a ne dokazuju da je formula tačna. „Provereno” sme da tvrdi samo vrednost sa statusom zvaničan ili potvrđeno u igri iz tabele iznad.

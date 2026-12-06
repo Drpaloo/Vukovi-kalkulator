@@ -157,11 +157,13 @@ const SKD={attack:["attack",100,25,"Attack"],precision:["precision",50,5,"Precis
 const SKV=["attack","precision","cc","cd","armor","dodge","health","loot","hunger"],EKV=["energy","production","companies","management"];
 // nivo skila iz API-ja (SKL) kad ga imamo; prestiž dodaje vrednost bez poena, pa ga čuvamo kao pomak (SKOFF)
 let SKL=null,SKOFF={};
-const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+l*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
+// Mastery nivoi po skilu (dodatni nivoi preko običnih; Drpalo, igra, 6. 12. 2026: Mastery poen dodaje jedan nivo i može iznad 10)
+let MAST={};
+const SKK=Object.keys(SKD),skLv=k=>SKL&&SKL[k]!=null?SKL[k]:Math.round((BASE[k]-SKD[k][1])/SKD[k][2]),skVal=(k,l)=>SKD[k][1]+(l+(MAST[k]||0))*SKD[k][2]+(SKOFF[k]||0),skCost=l=>l*(l+1)/2;
 // ---- Plan: isplati li se pomeriti eko skil za nivo gore ili dole ----
 // po nivou (API gameConfig.skills, 25-26.11.2026): companies +1 firma (2+n), energy 100+10n, production 30+3n (PP po radu), management 1+n (stat; +2% učinka radnika po poenu stata). Entrepreneurship više ne postoji.
 const ECOD={companies:["Companies limit",1],production:["Production",3],management:["Management",1]};
-const ecoVal=(k,l)=>({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k];
+const ecoVal=(k,l0)=>{const l=l0+(MAST[k]||0);return({companies:2+l,production:30+3*l,management:1+l,energy:100+10*l})[k]};
 // ---- Ekonomija: najisplativiji proizvod i država po firmi ----
 // lični rad: energija se puni po satu, svaki rad troši 10 i daje PP koliko je production skil;
 // radiš u svojoj firmi koja najviše plaća po PP, sa proizvodom i bonusom koje sad ima
@@ -309,3 +311,11 @@ const masteryStartXp=n=>LV50_XP+masteryTotal(n);
 function masteryFromApi(level,xpApi,prest=0){if(!(level>50))return null;
   const n=Math.min(level,MAST_MAX)-50;
   return{level:50+n,points:Math.max(n,prest||0),startXp:masteryStartXp(n),nextXp:50+n<MAST_MAX?masteryStartXp(n+1):null,matches:xpApi==null||xpApi===masteryStartXp(n)}}
+
+// ---- Mastery poeni u skilovima (od 6. 12. 2026.) ----
+// bonus nivo n košta 2^(n-1) poena: 1, 2, 4, 8 (članak v0.28.6-beta navodi samo 1/2/4/8, iznad toga je pretpostavka, neprovereno)
+const masteryBonusCost=n=>n<1?0:Math.pow(2,n-1),masteryBonusTotal=n=>n<1?0:Math.pow(2,n)-1;
+function masteryBonusMax(pts){let n=0;while(masteryBonusTotal(n+1)<=pts)n++;return n}
+// do 50. nivoa 4 skill poena po nivou; nivoi 51-70 daju po 1 mastery poen i nijedan skill poen
+const planPts=(now,T)=>4*Math.max(0,Math.min(T,50)-Math.min(now,50));
+const planMast=(now,T)=>Math.max(0,Math.min(T,MAST_MAX)-Math.max(now,50));

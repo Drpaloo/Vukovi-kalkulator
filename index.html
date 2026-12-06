@@ -605,7 +605,7 @@ details.panel>summary:has(.bsum)>span:first-child{white-space:nowrap}details.pan
   </div>
 </div>
 
-<script src="calc.js?v=3"></script>
+<script src="calc.js?v=4"></script>
 <script>
 
 function seg(id,opts){document.getElementById(id).innerHTML=Object.entries(opts).map(([k,v])=>`<input type="radio" name="${id}" id="${id}-${k}" value="${k}"><label for="${id}-${k}">${v}</label>`).join("")}
@@ -1374,15 +1374,21 @@ function wealthCard(){const L=wealthLoad();if(!L.length&&!WLIVE)return"";
 // svaka misija daje xp (10 / 50 / 100), a bonus (100 / 500 / 1000) se dobija kad je gotovo 7 od 10 (gameConfig mission.reward, potvrđeno u igri)
 // dnevna nagrada (kalendar od 7 dana) daje 10 XP svaki dan, potvrđeno u igri (gameConfig još piše 50)
 const XP_MAX_DAY=(10*10+100)+(10*50+500)/7+(10*100+1000)/30+10;
+// prestiž i njegov bonus XP-a prestaju 6. 12. 2026. oko 16:00 UTC (zvaničan članak v0.28.6-beta; potvrđeno: profil Drpalo ima masteryMigratedAt 16:04 UTC)
+const MAST_SWITCHED=()=>Date.now()>=Date.UTC(2026,11,6,16,5);
 function lvl50(){const P=D.plan||{},pr=P.prest||0,xp=pr>0?(P.xpCur??P.xp):P.xp;if(!(xp>0))return null;
+  if((P.lvl||0)>50)return null; // Mastery: iznad 50. nivoa nema prestiža, vidi mastLine
   // posle prestiža deo XP-a ostaje (−65.000 po prestižu), tabela do 50 je ista, a XP od misija se množi sa 1,5 + 0,1 za svaki sledeći prestiž (v0.25.2-beta)
-  const mult=pr>0?1.5+0.1*(pr-1):1,rate=XP_MAX_DAY*mult,need=xpAt(50),left=Math.max(0,need-xp);
+  const mult=pr>0&&!MAST_SWITCHED()?1.5+0.1*(pr-1):1,rate=XP_MAX_DAY*mult,need=xpAt(50),left=Math.max(0,need-xp);
   const days=Math.ceil(left/rate),at=new Date(Date.now()+days*864e5),dd=P.created?Math.max(1,(Date.now()-Date.parse(P.created))/864e5):0,avg=pr>0||!dd?0:xp/dd;
   return{left,need,days,at,avg,avgDays:avg?Math.ceil(left/avg):null,done:left<=0,pr,mult,rate}}
 // ---- Pregled: najvažnije sa svih kartica na jednom mestu ----
 // Mastery (od 6. 12. 2026. oko 16:00 UTC): procena nivoa i poena iz ukupnog XP-a profila, formule su u calc.js
 function mastLine(){const P=D.plan||{},tx=P.xp,pr=P.prest||0;
   if(!(tx>0))return"";
+  // posle prebacivanja (6. 12. 2026) nivo iz profila je istina; procena iz ukupnog XP-a bila je niža od stvarnog nivoa
+  const A=masteryFromApi(P.lvl,P.xpCur,pr);
+  if(A)return`<b>Mastery:</b> nivo ${A.level}, mastery poena ${A.points}${A.matches?"":" (prag XP-a se ne poklapa sa formulom, proveri u igri)"}. Sledeći nivo počinje na ${fmt(A.nextXp)} XP, a tvoj XP u nivou pogledaj na traci u igri: profil ga ne pokazuje.`;
   const note=` <span class="hint">Procena iz ukupnog XP-a (${fmt(tx)}), nije potvrđeno u igri: profil ne pokazuje koliko je XP bilo sačuvano na 50. nivou pre svakog prestiža.</span>`;
   if(pr===0&&tx<LV50_XP)return`<br><b>Mastery (posle 6. 12. oko 16:00 UTC):</b> počinje iznad 50. nivoa. Nivo 51 traži ${fmt(masteryXp(1))} XP, svaki sledeći 20% više, do nivoa 70, po 1 mastery poen za nivo.`;
   const r=masteryRange(tx,pr),a=r.low,b=r.high,same=a.level===b.level&&a.points===b.points;
@@ -1392,7 +1398,7 @@ function mastLine(){const P=D.plan||{},tx=P.xp,pr=P.prest||0;
 function prestLine(){if(!window.skPrest)return;const L=lvl50(),M=mastLine();
   if(!L){skPrest.innerHTML=M.replace(/^<br>/,"");return}
   const d=x=>x.toLocaleString("sr-Latn",{day:"numeric",month:"numeric",year:"numeric"});
-  skPrest.innerHTML=(L.done?"<b>Do prestiža:</b> stigao si na 50. nivo, možeš da uzmeš prestiž.":`<b>Do ${L.pr?"sledećeg ":""}prestiža (50. nivo):</b> još ${fmt(L.left)} XP, oko ${L.days} ${L.days===1?"dan":"dana"} (${d(L.at)}) uz sve misije${L.pr?`, sa bonusom ×${fmt(L.mult,1)}`:""}.${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`)+M}
+  skPrest.innerHTML=(MAST_SWITCHED()?(L.done?"<b>50. nivo:</b> stigao si, dalje ide Mastery.":`<b>Do 50. nivoa:</b> još ${fmt(L.left)} XP, oko ${L.days} ${L.days===1?"dan":"dana"} (${d(L.at)}) uz sve misije (prestiža više nema, bonus XP-a je ukinut).`):L.done?"<b>Do prestiža:</b> stigao si na 50. nivo, možeš da uzmeš prestiž.":`<b>Do ${L.pr?"sledećeg ":""}prestiža (50. nivo):</b> još ${fmt(L.left)} XP, oko ${L.days} ${L.days===1?"dan":"dana"} (${d(L.at)}) uz sve misije${L.pr?`, sa bonusom ×${fmt(L.mult,1)}`:""}.${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`)+M}
 function ovRender(){prestLine();if(typeof ovGrid==="undefined")return;const b=bestBuild(+bonus.value),W=D.week||{},P=D.plan||{},fr=D.freePts??0;
   const nr=P.lastReset?new Date(Date.parse(P.lastReset)+7*864e5):null,canR=!nr||nr<=new Date();
   const noB=(D.firms||[]).filter(f=>!f.bonus).length;
@@ -1405,7 +1411,7 @@ function ovRender(){prestLine();if(typeof ovGrid==="undefined")return;const b=be
       :`<section class="ovc ovc2 wide" data-go="danas" role="button" tabindex="0"><h3>${ICO_.danas||""}Build za danas<span class="arr">→</span></h3><div class="warn">Sa ovim bonusom nijedan build nije u plusu.</div></section>`)+
     wealthCard()+muWealthCard()+muDamageCard()+
     card("skilovi","Skilovi",fr?fr:"✓",fr?"slobodnih poena":"svi raspoređeni",`Nivo ${P.lvl??"?"} · reset ${canR?"možeš odmah":"od "+nr.toLocaleString("sr-Latn",{weekday:"short",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}`,"skilovi")+
-    (L?card("skilovi","Prestiž",L.done?"50":L.days,L.done?"nivo, uzmi prestiž":(L.days===1?"dan do 50. nivoa":"dana do 50. nivoa"),L.done?"":`oko ${d(L.at)} · fali ${fmt(L.left)} XP${L.pr?` · ×${fmt(L.mult,1)}`:""}`,"skilovi","",`Najviše moguće ${fmt(L.rate)} XP dnevno (sve misije i bonusi + dnevna nagrada).${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`):"")+
+    (L?card("skilovi",MAST_SWITCHED()?"Do 50. nivoa":"Prestiž",L.done?"50":L.days,L.done?(MAST_SWITCHED()?"nivo, dalje Mastery":"nivo, uzmi prestiž"):(L.days===1?"dan do 50. nivoa":"dana do 50. nivoa"),L.done?"":`oko ${d(L.at)} · fali ${fmt(L.left)} XP${L.pr?` · ×${fmt(L.mult,1)}`:""}`,"skilovi","",`Najviše moguće ${fmt(L.rate)} XP dnevno (sve misije i bonusi + dnevna nagrada).${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`):"")+
     card("ekonomija","Firme",fmt((D.firmsTotal||0)+radInc(),0),"coins / dan",`${(D.firms||[]).length} firmi${D.keyless?" · radnici i plate traže API ključ":""} · bonusi regiona neproveren`,"ekonomija","",`Motori ${fmt(D.firmsEngines??D.firmsTotal??0,1)} + radnici ${fmt(D.firmsWorkers||0,1)} + tvoj rad ${fmt(selfInc(),1)} (radnici posle plata)`)+
     card("danas","Bitke, 7 dana",W.dmg?fk(W.dmg):"–",W.dmg?"šteta":"nema podataka",W.dmg?`bounty i ugovori ${fmt((W.bounty||0)+(W.contract||0),0)} · case-ova ${W.case1||0}`:"","danas");
 }
@@ -1646,7 +1652,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="1e703a4534";
+const VKV="5c2a91d07e";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

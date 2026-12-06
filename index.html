@@ -522,7 +522,7 @@ tr.cur td{background:var(--brass-soft)}
     <h2>Tvoj build</h2>
     <div class="sktop">
       <div class="nfl"><label for="skLvl">Planiraj za nivo</label><span class="numf"><button type="button" data-nf="skLvl" data-d="-1" aria-label="Nivo manje">−</button><input type="text" id="skLvl" inputmode="numeric" autocomplete="off" placeholder="sad"><button type="button" data-nf="skLvl" data-d="1" aria-label="Nivo više">+</button></span></div>
-      <div class="nfl"><label for="skMp">Mastery poeni</label><span class="numf"><button type="button" data-nf="skMp" data-d="-1" aria-label="Mastery poeni manje">−</button><input type="text" id="skMp" inputmode="numeric" autocomplete="off" placeholder="auto"><button type="button" data-nf="skMp" data-d="1" aria-label="Mastery poeni više">+</button></span></div>
+      <div class="nfl"><label for="skMp">Mastery poeni</label><span class="numf"><button type="button" data-nf="skMp" data-d="-1" aria-label="Mastery poeni manje">−</button><input type="text" id="skMp" inputmode="numeric" autocomplete="off" placeholder="0"><button type="button" data-nf="skMp" data-d="1" aria-label="Mastery poeni više">+</button></span></div>
       <p class="hint" id="skLeft" style="margin:0"></p>
     </div>
     <p id="skPrest" style="margin:0;font-size:14px"></p>
@@ -1182,8 +1182,8 @@ function withEco(E1,fn){const SK=D.econ&&D.econ.sk,LV=SK&&SK.lv;if(!LV||!E1)retu
 // ukupno poena = 4 po nivou (provereno na 151/151 igrača sa rang liste, 10.10.2026; nije u gameConfig), planirani nivo ne ide ispod sadašnjeg ni preko 50
 function skTarget(){const now=Math.max(1,(D.plan||{}).lvl||1),v=parseInt(String(skLvl.value).trim(),10);return{now,T:isFinite(v)?Math.max(now,Math.min(MAST_MAX,v)):now}}
 // ---- Mastery u skilovima: poeni, stanje (MM) i privremeno uključivanje u račun ----
-// auto: mastery poeni iz profila (nivoi iznad 50, ili prestiž poeni koji su postali mastery); API ne kaže koliko si već potrošio, pa polje „Mastery poeni“ možeš da upišeš
-function mastAuto(){const P=D.plan||{},A=masteryFromApi(P.lvl,P.xpCur,P.prest||0);return A?A.points:(P.prest||0)}
+// polje „Mastery poeni“ = SLOBODNI mastery poeni iz igre (Skills ekran, „mastery poeni X / Y“); API ne daje potrošene, a potrošeni su već u nivoima skilova iz profila, pa je auto 0
+function mastAuto(){return 0}
 function mastTotal(T,now){const m=parseInt(String(skMp.value).trim(),10);return(isFinite(m)&&m>=0?m:mastAuto())+planMast(now,T)}
 const mastSpent=M=>Object.values(M||{}).reduce((t,n)=>t+masteryBonusTotal(n),0);
 function withMast(M,f){const o=MAST;MAST=M||{};RECK="";try{return f()}finally{MAST=o;RECK=""}}
@@ -1200,7 +1200,7 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
   {const MK=[...SKV,...EK],tot=mastTotal(T,lvNow),spent=mastSpent(MM),mleft=tot-spent;
     tMastM.innerHTML=tot>0||spent>0?`<div class="skg">Mastery (+1 nivo preko običnih)</div>`+MK.map(k=>{const n=MM[k]||0,c=masteryBonusCost(n+1);
       return`<div class="sk${n?" cur":""}"><div class="skn"><b>${skName(k)}</b><span>${SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k])}${n?` → ${withMast(MM,()=>SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k]))}`:""}</span></div><span class="stp"><button type="button" data-m="${k}" data-d="-1" aria-label="${skName(k)} Mastery manje" ${n<=0?"disabled":""}>−</button><b>+${n}</b><button type="button" class="pc" data-m="${k}" data-d="1" aria-label="${skName(k)} Mastery više, košta ${c} poena" title="Sledeći Mastery nivo košta ${c} poena" ${c>mleft?"disabled":""}>+${c}</button></span></div>`}).join(""):"";
-    skMastNote.textContent=tot>0||spent>0?`Mastery poeni: ostalo ${mleft} od ${tot}. Broj na + je cena sledećeg Mastery nivoa na tom skilu (1, 2, 4, 8). NEPROVERENO: cena iznad 8 i gornja granica nisu potvrđene u igri; broj poena upiši ručno ako se razlikuje.`:"Nemaš Mastery poena. Upiši ih u polje iznad ako ih imaš."}
+    skMastNote.textContent=tot>0||spent>0?`Mastery poeni: ostalo ${mleft} od ${tot}. Broj na + je cena sledećeg Mastery nivoa na tom skilu (1, 2, 4, 8). NEPROVERENO: cena iznad 8 i gornja granica nisu potvrđene u igri; polje „Mastery poeni“ su SLOBODNI poeni iz igre (Skills ekran, „mastery poeni X / Y“).`:"Nemaš slobodnih Mastery poena. Upiši koliko ih imaš u igri (Skills ekran, „mastery poeni X / Y“) u polje iznad."}
   // kartice poštuju „Najmanji plus dnevno”, isto kao „Predloži najbolje”
   const nm0=NETMIN;NETMIN=plNum(skMin,20);let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>bestBuild(B))))}finally{NETMIN=nm0}
   const my=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>calc(getState())))),my0=calc(getState());
@@ -1641,7 +1641,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="74dd885c98";
+const VKV="68337a4464";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

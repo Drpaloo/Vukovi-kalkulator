@@ -531,6 +531,7 @@ tr.cur td{background:var(--brass-soft)}
         <div id="tSkM" class="skl"></div>
         <div id="tMastM" class="skl"></div>
         <p class="hint" id="skMastNote" style="margin:0"></p>
+        <p id="skMastPick" style="margin:0;font-size:14px"></p>
         <div class="skbtns">
           <button id="skRun" type="button" class="btn">Predloži najbolje</button>
           <button id="skMReset" type="button" class="linkbtn">Vrati na tvoje skilove</button>
@@ -1187,6 +1188,13 @@ function mastAuto(){return 0}
 function mastTotal(T,now){const m=parseInt(String(skMp.value).trim(),10);return(isFinite(m)&&m>=0?m:mastAuto())+planMast(now,T)}
 const mastSpent=M=>Object.values(M||{}).reduce((t,n)=>t+masteryBonusTotal(n),0);
 function withMast(M,f){const o=MAST;MAST=M||{};RECK="";try{return f()}finally{MAST=o;RECK=""}}
+// predlog gde ide slobodan Mastery poen: za svaki skil koji možeš da priuštiš računa se tvoj build (Probaj svoj build) sa tim jednim Mastery nivoom više; bira se najveći dnevni saldo (procena iz modela)
+function mastPick(T,lvNow,EK){const tot=mastTotal(T,lvNow),mleft=tot-mastSpent(MM);skMastPick.textContent="";if(mleft<=0)return;
+  const run=M=>withMast(M,()=>withEco(ECM,()=>withSk(SKM,()=>calc(getState())))),b=run(MM),st=[];
+  for(const k of[...SKV,...EK]){const n=MM[k]||0,c=masteryBonusCost(n+1);if(c>mleft)continue;const r=run({...MM,[k]:n+1});st.push({k,c,dn:r.net-b.net,dd:b.dmg?(r.dmg/b.dmg-1)*100:0})}
+  if(!st.length){skMastPick.textContent="Predlog za Mastery poen: nijedan skil nije dostupan za tvoje slobodne poene.";return}
+  st.sort((a,c)=>c.dn-a.dn||c.dd-a.dd);const t=st[0],u=st[1];
+  skMastPick.textContent=`Predlog za Mastery poen: ${skName(t.k)} (${t.dn>=0?"+":"−"}${fmt(Math.abs(t.dn),1)} coina/dan, ${t.dd>=0?"+":"−"}${fmt(Math.abs(t.dd),1)}% štete).${u?` Sledeći: ${skName(u.k)} (${u.dn>=0?"+":"−"}${fmt(Math.abs(u.dn),1)} coina/dan).`:""} Procena iz modela za tvoj build iz „Probaj svoj build“, ne garancija.`}
 function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.freePts??FALLBACK.freePts??0,LV=(D.econ&&D.econ.sk&&D.econ.sk.lv)||null,{now:lvNow,T}=skTarget();
   const EK=EKV.filter(k=>ECOD[k]||(LV&&LV[k]!=null));
   const ecoC=E=>E?EK.reduce((t,k)=>t+skCost(E[k]||0),0):0,budget=SKK.reduce((t,k)=>t+skCost(L0[k]),0)+free+ecoC(LV)+planPts(lvNow,T);
@@ -1201,6 +1209,7 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
     tMastM.innerHTML=tot>0||spent>0?`<div class="skg">Mastery (+1 nivo preko običnih)</div>`+MK.map(k=>{const n=MM[k]||0,c=masteryBonusCost(n+1);
       return`<div class="sk${n?" cur":""}"><div class="skn"><b>${skName(k)}</b><span>${SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k])}${n?` → ${withMast(MM,()=>SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k]))}`:""}</span></div><span class="stp"><button type="button" data-m="${k}" data-d="-1" aria-label="${skName(k)} Mastery manje" ${n<=0?"disabled":""}>−</button><b>+${n}</b><button type="button" class="pc" data-m="${k}" data-d="1" aria-label="${skName(k)} Mastery više, košta ${c} poena" title="Sledeći Mastery nivo košta ${c} poena" ${c>mleft?"disabled":""}>+${c}</button></span></div>`}).join(""):"";
     skMastNote.textContent=tot>0||spent>0?`Mastery poeni: ostalo ${mleft} od ${tot}. Broj na + je cena sledećeg Mastery nivoa na tom skilu (1, 2, 4, 8). NEPROVERENO: cena iznad 8 i gornja granica nisu potvrđene u igri; polje „Mastery poeni“ su SLOBODNI poeni iz igre (Skills ekran, „mastery poeni X / Y“).`:"Nemaš slobodnih Mastery poena. Upiši koliko ih imaš u igri (Skills ekran, „mastery poeni X / Y“) u polje iznad."}
+  mastPick(T,lvNow,EK);
   // kartice poštuju „Najmanji plus dnevno”, isto kao „Predloži najbolje”
   const nm0=NETMIN;NETMIN=plNum(skMin,20);let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>bestBuild(B))))}finally{NETMIN=nm0}
   const my=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>calc(getState())))),my0=calc(getState());
@@ -1641,7 +1650,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="68337a4464";
+const VKV="b2fcac8991";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

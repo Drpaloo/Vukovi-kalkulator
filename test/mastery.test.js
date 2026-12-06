@@ -62,3 +62,26 @@ test("igrač ispod 50. nivoa bez prestiža nema Mastery procenu", () => { // zak
   assert.equal(r.low.xpOver50, 0);
   assert.equal(r.high.xpOver50, 0);
 });
+
+test("početak nivoa iz profila: nivo 51 počinje na 96.600 XP", () => { // provereno: API user.getUserById Drpalo 6. 12. 2026 (leveling.level 51, leveling.xp 96600) uz zvanični članak (nivo 51 = 10.000 XP posle 86.600)
+  const ctx = napravi();
+  assert.equal(izracunaj(ctx, "masteryStartXp(1)"), 96600);
+  assert.equal(izracunaj(ctx, "masteryStartXp(2)"), 108600);
+});
+
+test("masteryFromApi uzima nivo iz profila, ne iz procene", () => { // provereno: profil Drpalo 6. 12. 2026 (nivo 51, 1 prestiž)
+  const ctx = napravi();
+  const r = izracunaj(ctx, "masteryFromApi(51,96600,1)");
+  assert.equal(r.level, 51);
+  assert.equal(r.points, 1);
+  assert.equal(r.startXp, 96600);
+  assert.equal(r.nextXp, 108600);
+  assert.equal(r.matches, true);
+});
+
+test("masteryFromApi javlja neslaganje praga i ne vraća ništa ispod 51", () => { // zaključano 6. 12. 2026, nije nezavisno provereno
+  const ctx = napravi();
+  assert.equal(izracunaj(ctx, "masteryFromApi(51,90000,0).matches"), false);
+  assert.equal(izracunaj(ctx, "masteryFromApi(50,86600,0)"), null);
+  assert.equal(izracunaj(ctx, "masteryFromApi(70,0,0).nextXp"), null);
+});

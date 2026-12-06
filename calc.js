@@ -303,3 +303,9 @@ function masteryRange(totalXp,prest=0){const base0=Math.max(0,totalXp-LV50_XP),l
   const g=Math.max(0,totalXp-PRESTIGE_XP*prest-PRESTIGE_START),withBonus=Math.min(g,PRESTIGE_XP);
   add(withBonus,prestigeBonus(prest));base+=g-withBonus;
   return{low,high:masteryFromParts(base,bonus,prest)}}
+// početak nivoa iznad 50. u XP-u profila (leveling.xp u API-ju je prag dostignutog nivoa: nivo 51 = 96.600, potvrđeno 6. 12. 2026)
+const masteryStartXp=n=>LV50_XP+masteryTotal(n);
+// nivo iz profila je istina; procena iz ukupnog XP-a važi samo dok profil nije dostupan
+function masteryFromApi(level,xpApi,prest=0){if(!(level>50))return null;
+  const n=Math.min(level,MAST_MAX)-50;
+  return{level:50+n,points:Math.max(n,prest||0),startXp:masteryStartXp(n),nextXp:50+n<MAST_MAX?masteryStartXp(n+1):null,matches:xpApi==null||xpApi===masteryStartXp(n)}}

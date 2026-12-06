@@ -531,12 +531,15 @@ details.panel>summary:has(.bsum)>span:first-child{white-space:nowrap}details.pan
     <h2>Tvoj build</h2>
     <div class="sktop">
       <div class="nfl"><label for="skLvl">Planiraj za nivo</label><span class="numf"><button type="button" data-nf="skLvl" data-d="-1" aria-label="Nivo manje">−</button><input type="text" id="skLvl" inputmode="numeric" autocomplete="off" placeholder="sad"><button type="button" data-nf="skLvl" data-d="1" aria-label="Nivo više">+</button></span></div>
+      <div class="nfl"><label for="skMp">Mastery poeni</label><span class="numf"><button type="button" data-nf="skMp" data-d="-1" aria-label="Mastery poeni manje">−</button><input type="text" id="skMp" inputmode="numeric" autocomplete="off" placeholder="auto"><button type="button" data-nf="skMp" data-d="1" aria-label="Mastery poeni više">+</button></span></div>
       <p class="hint" id="skLeft" style="margin:0"></p>
     </div>
     <p id="skPrest" style="margin:0;font-size:14px"></p>
     <div class="skgrid">
       <div class="skcol sk-a">
         <div id="tSkM" class="skl"></div>
+        <div id="tMastM" class="skl"></div>
+        <p class="hint" id="skMastNote" style="margin:0"></p>
         <div class="skbtns">
           <button id="skRun" type="button" class="btn">Predloži najbolje</button>
           <button id="skMReset" type="button" class="linkbtn">Vrati na tvoje skilove</button>
@@ -605,7 +608,7 @@ details.panel>summary:has(.bsum)>span:first-child{white-space:nowrap}details.pan
   </div>
 </div>
 
-<script src="calc.js?v=4"></script>
+<script src="calc.js?v=5"></script>
 <script>
 
 function seg(id,opts){document.getElementById(id).innerHTML=Object.entries(opts).map(([k,v])=>`<input type="radio" name="${id}" id="${id}-${k}" value="${k}"><label for="${id}-${k}">${v}</label>`).join("")}
@@ -1142,14 +1145,22 @@ skRun.addEventListener("click",async()=>{
   for(let kick=1;kick<=6;kick++){const T={...res.L};for(let m=0;m<3;m++){const i=ALL[rnd(ALL.length)],j=ALL[rnd(ALL.length)];if(i!==j&&T[i]>0&&T[j]<10){T[i]--;T[j]++}}
     if(!ok(T))continue;const r=await climb(T,`Provera ${kick}/6`);if(r.g>res.g+0.0005)res=r}
   // tačna provera: svaka bitka posebno, za sadašnje stanje i za predlog
-  const exact=L=>{const E=LV?Object.fromEntries(ECK.map(k=>[k,L[k]])):null;return withEco(E,()=>withSk(L,()=>B.map(x=>{const b=bestBuild(x);return b?b.r.dmg:0})))};
-  const d0x=exact(L0),L=res.L,cur=exact(L),g=minGain(cur,d0x),same=ALL.every(k=>L[k]===L0[k]);
+  const exact=(L,M)=>{const E=LV?Object.fromEntries(ECK.map(k=>[k,L[k]])):null;return withMast(M,()=>withEco(E,()=>withSk(L,()=>B.map(x=>{const b=bestBuild(x);return b?b.r.dmg:0}))))};
+  const d0x=exact(L0,{}),L=res.L;
+  // Mastery: svaki poen ide na skil koji najviše diže sigurnu štetu po poenu (+1 nivo preko običnih; cena 1, 2, 4, 8); staje kad ništa ne daje bar +0,05%
+  const mTot=mastTotal(skTarget().T,skTarget().now);let MN={},mSp=0,mg=minGain(exact(L,MN),d0x);
+  skAdvice.textContent="Računam Mastery poene…";
+  while(mTot-mSp>0){let bk=null;
+    for(const k of[...SKK,...(LV?ECK:[])]){const n=MN[k]||0,c=masteryBonusCost(n+1);if(mSp+c>mTot)continue;
+      const ng=minGain(exact(L,{...MN,[k]:n+1}),d0x);await yld();const r=(ng-mg)/c;if(ng>mg+0.0005&&(!bk||r>bk.r))bk={k,c,ng,r}}
+    if(!bk)break;MN[bk.k]=(MN[bk.k]||0)+1;mSp+=bk.c;mg=bk.ng}
+  const cur=exact(L,MN),g=minGain(cur,d0x),same=ALL.every(k=>L[k]===L0[k])&&!Object.keys(MN).length;
   tSk.dataset.done=1;
   {const ec=LV?ECK.reduce((t,k)=>t+skCost(L[k]),0):ecoPts(),en=LV?ECK.filter(k=>L[k]!==L0[k]).map(k=>`${skName(k)} ${L0[k]}→${L[k]}`).join(", "):"";
     SKPLAN=same||g<1.005?null:{L:Object.fromEntries(SKK.map(k=>[k,L[k]])),eco:ec,ecoNote:en};if(SKPLAN&&LV){SKPLAN.E=Object.fromEntries(ECK.map(k=>[k,L[k]]))}}
   const touched=SKTOUCH!==touch0;
-  if(!same&&g>=1.005&&!touched){SKM=Object.fromEntries(SKK.map(k=>[k,L[k]]));if(LV)ECM={...LV,...Object.fromEntries(ECK.map(k=>[k,L[k]]))};skLvl.value="";skManual()}
-  const row=k=>`<tr${L[k]!==L0[k]?' class="cur"':""}><td>${skName(k)}</td><td class="n">${L0[k]}</td><td class="n">${L[k]}${L[k]!==L0[k]?` (${L[k]>L0[k]?"+":""}${L[k]-L0[k]})`:""}</td><td class="n">${skV(k,L0[k])} → ${skV(k,L[k])}</td></tr>`;
+  if(!same&&g>=1.005&&!touched){MM={...MN};SKM=Object.fromEntries(SKK.map(k=>[k,L[k]]));if(LV)ECM={...LV,...Object.fromEntries(ECK.map(k=>[k,L[k]]))};skLvl.value="";skManual()}
+  const row=k=>`<tr${L[k]!==L0[k]?' class="cur"':""}><td>${skName(k)}</td><td class="n">${L0[k]}</td><td class="n">${L[k]}${L[k]!==L0[k]?` (${L[k]>L0[k]?"+":""}${L[k]-L0[k]})`:""}</td><td class="n">${skV(k,L0[k])} → ${withMast(MN,()=>skV(k,L[k]))}${MN[k]?` (Mastery +${MN[k]})`:""}</td></tr>`;
   tSk.innerHTML=`<tr><th>Skil</th><th class="n">Sad</th><th class="n">Predlog</th><th class="n">Vrednost</th></tr>`+SKV.map(row).join("")+
     (LV?`<tr><th colspan="4">Ekonomski skilovi</th></tr>`+EKV.filter(k=>ALL.includes(k)).map(row).join(""):"")+
     `<tr><td>Poeni</td><td class="n">${cost(L0)}</td><td class="n">${cost(L)} od ${budget}</td><td></td></tr>`+
@@ -1176,7 +1187,7 @@ const KEEPH=new Set(["resetNote","bInfo","hitsNote","mineNote","barNote","repMsg
 document.querySelectorAll(".wrap .hint, .wrap .foot").forEach(h=>{if(KEEPH.has(h.id)||h.closest("summary,label,#share,#login,.why"))return;
   const d=document.createElement("details");d.className="why";d.innerHTML="<summary>objašnjenje ▾</summary>";h.replaceWith(d);d.appendChild(h);if(h.tagName==="P")h.style.margin="0"});
 // ručni raspored skilova: menjaš nivoe i vidiš štetu i saldo
-let SKM=null,ECM=null,SKTOUCH=0; // SKTOUCH: raste na svaku tvoju izmenu skilova, da završen predlog ne pregazi ono što si u međuvremenu menjao
+let SKM=null,ECM=null,MM={},SKTOUCH=0; // SKTOUCH: raste na svaku tvoju izmenu skilova, da završen predlog ne pregazi ono što si u međuvremenu menjao
 // eko nivoi menjaju prihod: firme (Companies), radnici (Management) i lični rad (Preduzetništvo, Eko proizvodnja)
 function withEco(E1,fn){const SK=D.econ&&D.econ.sk,LV=SK&&SK.lv;if(!LV||!E1)return fn();
   const firms=[...(D.firms||[])].sort((a,b)=>(a.perDay||0)-(b.perDay||0)),avgF=firms.length?firms.reduce((t,f)=>t+(f.perDay||0),0)/firms.length:0;
@@ -1188,21 +1199,30 @@ function withEco(E1,fn){const SK=D.econ&&D.econ.sk,LV=SK&&SK.lv;if(!LV||!E1)retu
   const jm=(E1.energy!=null&&LV.energy!=null?ecoVal("energy",E1.energy)/ecoVal("energy",LV.energy):1)*ecoVal("production",E1.production||0)/ecoVal("production",LV.production||0);
   const T0=D.firmsTotal;D.firmsTotal=T0+dT;SELFM=sm;JOBM=jm;RECK="";try{return fn()}finally{D.firmsTotal=T0;SELFM=1;JOBM=1;RECK=""}}
 // ukupno poena = 4 po nivou (provereno na 151/151 igrača sa rang liste, 10.10.2026; nije u gameConfig), planirani nivo ne ide ispod sadašnjeg ni preko 50
-const PTS_PER_LVL=4;
-function skTarget(){const now=Math.max(1,(D.plan||{}).lvl||1),v=parseInt(String(skLvl.value).trim(),10);return{now,T:isFinite(v)?Math.max(now,Math.min(50,v)):now}}
+function skTarget(){const now=Math.max(1,(D.plan||{}).lvl||1),v=parseInt(String(skLvl.value).trim(),10);return{now,T:isFinite(v)?Math.max(now,Math.min(MAST_MAX,v)):now}}
+// ---- Mastery u skilovima: poeni, stanje (MM) i privremeno uključivanje u račun ----
+// auto: mastery poeni iz profila (nivoi iznad 50, ili prestiž poeni koji su postali mastery); API ne kaže koliko si već potrošio, pa polje „Mastery poeni“ možeš da upišeš
+function mastAuto(){const P=D.plan||{},A=masteryFromApi(P.lvl,P.xpCur,P.prest||0);return A?A.points:(P.prest||0)}
+function mastTotal(T,now){const m=parseInt(String(skMp.value).trim(),10);return(isFinite(m)&&m>=0?m:mastAuto())+planMast(now,T)}
+const mastSpent=M=>Object.values(M||{}).reduce((t,n)=>t+masteryBonusTotal(n),0);
+function withMast(M,f){const o=MAST;MAST=M||{};RECK="";try{return f()}finally{MAST=o;RECK=""}}
 function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.freePts??FALLBACK.freePts??0,LV=(D.econ&&D.econ.sk&&D.econ.sk.lv)||null,{now:lvNow,T}=skTarget();
   const EK=EKV.filter(k=>ECOD[k]||(LV&&LV[k]!=null));
-  const ecoC=E=>E?EK.reduce((t,k)=>t+skCost(E[k]||0),0):0,budget=SKK.reduce((t,k)=>t+skCost(L0[k]),0)+free+ecoC(LV)+PTS_PER_LVL*(T-lvNow);
+  const ecoC=E=>E?EK.reduce((t,k)=>t+skCost(E[k]||0),0):0,budget=SKK.reduce((t,k)=>t+skCost(L0[k]),0)+free+ecoC(LV)+planPts(lvNow,T);
   if(!SKM)SKM={...L0};if(!ECM&&LV)ECM={...LV};const used=SKK.reduce((t,k)=>t+skCost(SKM[k]),0)+ecoC(ECM),left=budget-used;
   // skilovi kao trakice: puni segmenti su sadašnji nivo, zeleni su dodati, crveni uklonjeni
   const bar=(l,b)=>`<span class="bar" aria-hidden="true">${Array.from({length:10},(_,n)=>{n++;return`<i class="${n<=Math.min(l,b)?"on":l>b&&n<=l?"up":l<b&&n<=b?"dn":""}"></i>`}).join("")}</span>`;
   const row=(name,val,l,b,attr,k,aria,dis1,dis2)=>`<div class="sk${l!==b?" cur":""}"><div class="skn"><b>${name}</b><span>${val}</span></div>${bar(l,b)}<span class="stp"><button type="button" ${attr}="${k}" data-d="-1" aria-label="${aria} manje" ${dis1?"disabled":""}>−</button><b>${l}</b><button type="button" class="pc" ${attr}="${k}" data-d="1" aria-label="${aria} više${l<10?`, košta ${l+1} poena`:""}" title="${l<10?`Sledeći nivo košta ${l+1} poena`:"Maksimum"}" ${dis2?"disabled":""}>+${l<10?l+1:""}</button></span></div>`;
   tSkM.innerHTML=SKV.map(k=>row(SKD[k][3],skVal(k,SKM[k]),SKM[k],L0[k],"data-k",k,SKD[k][3],SKM[k]<=0,SKM[k]>=10||skCost(SKM[k]+1)-skCost(SKM[k])>left||(SKM[k]===0&&T<(UNL[k]||1)))).join("")+
     (LV?`<div class="skg">Ekonomski skilovi</div>`+EK.map(k=>row(skName(k),ecoVal(k,ECM[k]),ECM[k],LV[k],"data-e",k,skName(k),ECM[k]<=0,ECM[k]>=10||ECM[k]+1>left||(ECM[k]===0&&T<(ECUNL[k]||1)))).join(""):"");
-  skLeft.textContent=`${T>lvNow?`Nivo ${T} (sad ${lvNow}): +${PTS_PER_LVL*(T-lvNow)} poena. `:""}Ostalo ${left} od ${budget} poena. Broj na + je cena sledećeg nivoa.`;
+  skLeft.textContent=`${T>lvNow?`Nivo ${T} (sad ${lvNow}): +${planPts(lvNow,T)} skill poena${planMast(lvNow,T)?`, +${planMast(lvNow,T)} Mastery`:""}. `:""}Ostalo ${left} od ${budget} poena. Broj na + je cena sledećeg nivoa.`;
+  {const MK=[...SKV,...EK],tot=mastTotal(T,lvNow),spent=mastSpent(MM),mleft=tot-spent;
+    tMastM.innerHTML=tot>0||spent>0?`<div class="skg">Mastery (+1 nivo preko običnih)</div>`+MK.map(k=>{const n=MM[k]||0,c=masteryBonusCost(n+1);
+      return`<div class="sk${n?" cur":""}"><div class="skn"><b>${skName(k)}</b><span>${SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k])}${n?` → ${withMast(MM,()=>SKD[k]?skVal(k,SKM[k]):ecoVal(k,ECM[k]))}`:""}</span></div><span class="stp"><button type="button" data-m="${k}" data-d="-1" aria-label="${skName(k)} Mastery manje" ${n<=0?"disabled":""}>−</button><b>+${n}</b><button type="button" class="pc" data-m="${k}" data-d="1" aria-label="${skName(k)} Mastery više, košta ${c} poena" title="Sledeći Mastery nivo košta ${c} poena" ${c>mleft?"disabled":""}>+${c}</button></span></div>`}).join(""):"";
+    skMastNote.textContent=tot>0||spent>0?`Mastery poeni: ostalo ${mleft} od ${tot}. Broj na + je cena sledećeg Mastery nivoa na tom skilu (1, 2, 4, 8). NEPROVERENO: cena iznad 8 i gornja granica nisu potvrđene u igri; broj poena upiši ručno ako se razlikuje.`:"Nemaš Mastery poena. Upiši ih u polje iznad ako ih imaš."}
   // kartice poštuju „Najmanji plus dnevno”, isto kao „Predloži najbolje”
-  const nm0=NETMIN,md0=MODE;NETMIN=plNum(skMin,20);skRezim();let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withEco(ECM,()=>withSk(SKM,()=>bestBuild(B)))}finally{NETMIN=nm0;MODE=md0}
-  const my=withEco(ECM,()=>withSk(SKM,()=>calc(getState()))),my0=calc(getState());
+  const nm0=NETMIN;NETMIN=plNum(skMin,20);let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>bestBuild(B))))}finally{NETMIN=nm0}
+  const my=withMast(MM,()=>withEco(ECM,()=>withSk(SKM,()=>calc(getState())))),my0=calc(getState());
   skCurD.textContent=cur?fk(cur.r.dmg):"–";skCurN.textContent=cur?`saldo ${sg(cur.r.net)} na dan`:"nijedan build ne daje toliki plus";
   skNewD.textContent=neu?fk(neu.r.dmg):"–";skNewN.textContent=neu?`saldo ${sg(neu.r.net)} na dan${cur&&cur.r.dmg?` · ${sg((neu.r.dmg/cur.r.dmg-1)*100)}% štete`:""}`:"nijedan build ne daje toliki plus";
   skCardNote.textContent=`Šteta dnevno uz najbolju opremu i potrošne koji te ostavljaju u plusu, bonus bitke ${B}%.`;
@@ -1213,11 +1233,13 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
     `<tr><td>Tvoj build: šteta</td>${cell(my0.dmg,my.dmg,fk,true)}</tr><tr><td>Tvoj build: saldo</td>${cell(my0.net,my.net,sg)}</tr>`;
   if(T>lvNow){const M=metaFor(T,budget-ecoC(ECM)),mm=withEco(ECM,()=>withSk(M,()=>calc(getState())));
     tSkR.innerHTML+=`<tr><td>Iskusni igrači za nivo ${T}: šteta</td>${cell(my0.dmg,mm.dmg,fk,true)}</tr><tr><td>Iskusni igrači za nivo ${T}: saldo</td>${cell(my0.net,mm.net,sg)}</tr>`}
-  const inc0=D.firmsTotal+radInc(),inc1=withEco(ECM,()=>D.firmsTotal+radInc());
+  const inc0=D.firmsTotal+radInc(),inc1=withMast(MM,()=>withEco(ECM,()=>D.firmsTotal+radInc()));
   tSkR.innerHTML+=`<tr><td>Firme i lični rad dnevno</td>${cell(inc0,inc1,v=>fmt(v,1),false)}</tr>`;
   skMNote.textContent=`Bonus bitke ${B}%. „Preporuka“ je najbolji build uz plus za te skilove, „Tvoj build“ je ono što si namestio u Probaj svoj build. ${T>lvNow?`Za nivo ${T} se menjaju samo poeni: čin, oprema i cene ostaju kao sad, a skilovi se otključavaju na svom nivou. `:""}Eko skilovi menjaju prihod: Companies dodaje ili oduzima firmu (najslabiju gubiš prvu, nova se računa kao prosečna i treba je otvoriti), Management učinak radnika (+2% po poenu), a Energy i Production lični rad (procena, neprovereno).`}
+tMastM.addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b)return;SKTOUCH++;const k=b.dataset.m;MM[k]=Math.max(0,(MM[k]||0)+ +b.dataset.d);if(!MM[k])delete MM[k];skManual()});
+skMp.addEventListener("input",()=>{SKTOUCH++;skManual()});
 tSkM.addEventListener("click",e=>{const b=e.target.closest("button[data-k],button[data-e]");if(!b)return;SKTOUCH++;if(b.dataset.k)SKM[b.dataset.k]+=+b.dataset.d;else ECM[b.dataset.e]+=+b.dataset.d;skManual()});
-skMReset.addEventListener("click",()=>{SKTOUCH++;SKM=null;ECM=null;skLvl.value="";skManual()});
+skMReset.addEventListener("click",()=>{SKTOUCH++;SKM=null;ECM=null;MM={};skLvl.value="";skManual()});
 skLvl.addEventListener("input",()=>{SKTOUCH++;skManual()});
 pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}rezShow();if(REZIM==="push")findBest();else render()});
 // režim preporuke opreme: izbor se pamti, odmah primenjuje preporuku (zamenjuje staro dugme „Nađi najveću štetu”)
@@ -1227,7 +1249,7 @@ document.getElementById("pushMinBox").addEventListener("click",e=>{const b=e.tar
 rezShow();
 // −/+ uz polja: nivo ide od sadašnjeg do 50, najmanji plus po 5 coina (ne ispod 0)
 document.getElementById("tab-skilovi").addEventListener("click",e=>{const b=e.target.closest("button[data-nf]");if(!b)return;e.preventDefault();const el=document.getElementById(b.dataset.nf),d=+b.dataset.d;
-  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(50,T+d));el.value=v===now?"":String(v)}else{el.value=String(Math.max(0,plNum(el,20)+d))}
+  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(MAST_MAX,T+d));el.value=v===now?"":String(v)}else if(el===skMp){const m=parseInt(String(el.value).trim(),10);el.value=String(Math.max(0,(isFinite(m)?m:mastAuto())+d))}else{el.value=String(Math.max(0,plNum(el,20)+d))}
   el.dispatchEvent(new Event("input"))});skMin.addEventListener("input",skManual);
 // ---- Plan 7 dana ----
 // medijana skilova ratnih igrača iz nedeljne rang liste štete (10.10.2026, 116 igrača), po nivou
@@ -1652,7 +1674,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="5c2a91d07e";
+const VKV="74dd885c98";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

@@ -279,3 +279,27 @@ function poolAt(d){const R=poolRounds();if(!R.length)return null;let t=0;
   for(const w of R){for(let i=0;i<w.length;i++){if(w[i].d<=d){t+=w[i].v;break}}}return t/R.length}
 function poolAuto(dmg){const W=D.week||{},R=W.itemsPerDay>0?W.itemsPerDay:3,v=poolAt(dmg/R);
   return v==null?(W.poolPerDay>0?W.poolPerDay:76):v*R}
+// ---- Mastery (zamenjuje prestiž od 6. 12. 2026. oko 16:00 UTC) ----
+// nivo 51 traži 10.000 XP, svaki sledeći 20% više, max nivo 70, 1 mastery poen po nivou (zvaničan članak v0.28.6-beta)
+// formula „osnovni XP + 1,5 × bonus XP” i raspon niskog/visokog kraja: zajednica (warera.unikhorne.dev/mastery), reprodukuje primere iz članka, nije nezavisno proverena
+const MAST_BASE=10000,MAST_RAST=1.2,MAST_MAX=70,LV50_XP=86600,PRESTIGE_XP=65000,PRESTIGE_START=21600;
+const masteryXp=n=>Math.round(MAST_BASE*Math.pow(MAST_RAST,n-1));
+const masteryTotal=n=>{let t=0;for(let i=1;i<=n;i++)t+=masteryXp(i);return t};
+// xpOver50: XP iznad 50. nivoa; prest: broj prestiža (mastery poeni nikad ispod toga)
+function masteryLevel(xpOver50,prest=0){const x=Math.max(0,xpOver50);let n=0;
+  while(n<MAST_MAX-50&&x>=masteryTotal(n+1))n++;
+  const level=50+n,next=level<MAST_MAX?{level:level+1,xpRemaining:Math.round(masteryTotal(n+1)-x)}:null;
+  return{level,points:Math.max(n,prest||0),xpOver50:Math.round(x),xpInLevel:Math.round(x-masteryTotal(n)),next}}
+// prebacivanje: XP iznad 50 = osnovni XP + 1,5 × bonus XP (bonus koji si zadržao plus još pola)
+const masteryFromParts=(base,bonus,prest=0)=>masteryLevel(base+1.5*bonus,prest);
+// bonus XP-a prestiža: 50% + 10% za svaki sledeći prestiž
+const prestigeBonus=n=>0.5+0.1*(n-1);
+// raspon iz ukupnog XP-a profila: profil ne pokazuje koliko je XP bilo sačuvano na nivou 50 pre svakog prestiža
+// nisko: svaki XP od prvog 50. nivoa se računa jednom, bez bonusa; visoko: prestiž je uzet na 50. nivou svaki put
+function masteryRange(totalXp,prest=0){const base0=Math.max(0,totalXp-LV50_XP),low=masteryFromParts(base0,0,prest);
+  if(!(prest>0))return{low,high:low};
+  let base=0,bonus=0;const add=(g,b)=>{base+=g/(1+b);bonus+=g*b/(1+b)};
+  for(let j=1;j<prest;j++)add(PRESTIGE_XP,prestigeBonus(j));
+  const g=Math.max(0,totalXp-PRESTIGE_XP*prest-PRESTIGE_START),withBonus=Math.min(g,PRESTIGE_XP);
+  add(withBonus,prestigeBonus(prest));base+=g-withBonus;
+  return{low,high:masteryFromParts(base,bonus,prest)}}

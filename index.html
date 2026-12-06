@@ -351,6 +351,9 @@ tr.cur td{background:var(--brass-soft)}
       <ul><li>Uzima se na 50. nivou (86.600 XP). Posle prestiža padaš na 25. nivo, a deo XP-a ostaje (oduzima se 65.000).</li>
       <li>XP se posle prestiža množi sa 1,5, pa 1,6, 1,7 i tako dalje.</li>
       <li>Procena dana računa najviše moguć XP od misija: oko 420 dnevno, sa bonusom za prestiž.</li></ul>
+      <h3>8a. Mastery</h3>
+      <ul><li>Od 6. 12. 2026. oko 16:00 UTC Mastery menja prestiž: nema resetovanja nivoa, max nivo je 70. Nivo 51 traži 10.000 XP, svaki sledeći 20% više, a svaki nivo daje 1 mastery poen (zvaničan članak v0.28.6-beta).</li>
+      <li>Procena nivoa i poena u „Skilovi” je iz ukupnog XP-a profila i nije potvrđena u igri. Formula „osnovni XP + 1,5 × bonus XP” je iz zajednice (unikhorne.dev) i poklapa se sa primerima iz članka.</li></ul>
       <h3>9. Poruke koje treba znati</h3>
       <ul><li>Armor radi u stepenicama: višak iznad praga stepenice ne donosi ništa, pa gledaj levi broj u tabeli stepenica.</li>
       <li>Procene prihoda (case-ovi, bounty) zavise od tržišta u tom trenutku.</li>
@@ -593,7 +596,7 @@ tr.cur td{background:var(--brass-soft)}
   </div>
 </div>
 
-<script src="calc.js?v=2"></script>
+<script src="calc.js?v=3"></script>
 <script>
 
 function seg(id,opts){document.getElementById(id).innerHTML=Object.entries(opts).map(([k,v])=>`<input type="radio" name="${id}" id="${id}-${k}" value="${k}"><label for="${id}-${k}">${v}</label>`).join("")}
@@ -1352,10 +1355,19 @@ function lvl50(){const P=D.plan||{},pr=P.prest||0,xp=pr>0?(P.xpCur??P.xp):P.xp;i
   const days=Math.ceil(left/rate),at=new Date(Date.now()+days*864e5),dd=P.created?Math.max(1,(Date.now()-Date.parse(P.created))/864e5):0,avg=pr>0||!dd?0:xp/dd;
   return{left,need,days,at,avg,avgDays:avg?Math.ceil(left/avg):null,done:left<=0,pr,mult,rate}}
 // ---- Pregled: najvažnije sa svih kartica na jednom mestu ----
-function prestLine(){if(!window.skPrest)return;const L=lvl50();
-  if(!L){skPrest.innerHTML="";return}
+// Mastery (od 6. 12. 2026. oko 16:00 UTC): procena nivoa i poena iz ukupnog XP-a profila, formule su u calc.js
+function mastLine(){const P=D.plan||{},tx=P.xp,pr=P.prest||0;
+  if(!(tx>0))return"";
+  const note=` <span class="hint">Procena iz ukupnog XP-a (${fmt(tx)}), nije potvrđeno u igri: profil ne pokazuje koliko je XP bilo sačuvano na 50. nivou pre svakog prestiža.</span>`;
+  if(pr===0&&tx<LV50_XP)return`<br><b>Mastery (posle 6. 12. oko 16:00 UTC):</b> počinje iznad 50. nivoa. Nivo 51 traži ${fmt(masteryXp(1))} XP, svaki sledeći 20% više, do nivoa 70, po 1 mastery poen za nivo.`;
+  const r=masteryRange(tx,pr),a=r.low,b=r.high,same=a.level===b.level&&a.points===b.points;
+  const lv=same?`${a.level}`:`${a.level}–${b.level}`,pt=same?`${a.points}`:`${a.points}–${b.points}`;
+  const nx=a.next?`, do nivoa ${a.next.level} fali ${fmt(a.next.xpRemaining)} XP (oko ${Math.ceil(a.next.xpRemaining/XP_MAX_DAY)} dana uz sve misije)`:"";
+  return`<br><b>Mastery (posle 6. 12. oko 16:00 UTC):</b> nivo ${lv}, mastery poena ${pt}${nx}.${note}`}
+function prestLine(){if(!window.skPrest)return;const L=lvl50(),M=mastLine();
+  if(!L){skPrest.innerHTML=M.replace(/^<br>/,"");return}
   const d=x=>x.toLocaleString("sr-Latn",{day:"numeric",month:"numeric",year:"numeric"});
-  skPrest.innerHTML=L.done?"<b>Do prestiža:</b> stigao si na 50. nivo, možeš da uzmeš prestiž.":`<b>Do ${L.pr?"sledećeg ":""}prestiža (50. nivo):</b> još ${fmt(L.left)} XP, oko ${L.days} ${L.days===1?"dan":"dana"} (${d(L.at)}) uz sve misije${L.pr?`, sa bonusom ×${fmt(L.mult,1)}`:""}.${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`}
+  skPrest.innerHTML=(L.done?"<b>Do prestiža:</b> stigao si na 50. nivo, možeš da uzmeš prestiž.":`<b>Do ${L.pr?"sledećeg ":""}prestiža (50. nivo):</b> još ${fmt(L.left)} XP, oko ${L.days} ${L.days===1?"dan":"dana"} (${d(L.at)}) uz sve misije${L.pr?`, sa bonusom ×${fmt(L.mult,1)}`:""}.${L.avgDays?` Po tvom proseku ${fmt(L.avgDays)} dana.`:""}`)+M}
 function ovRender(){prestLine();if(typeof ovGrid==="undefined")return;const b=bestBuild(+bonus.value),W=D.week||{},P=D.plan||{},fr=D.freePts??0;
   const nr=P.lastReset?new Date(Date.parse(P.lastReset)+7*864e5):null,canR=!nr||nr<=new Date();
   const noB=(D.firms||[]).filter(f=>!f.bonus).length;
@@ -1601,7 +1613,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="0d310b73b9";
+const VKV="1e703a4534";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

@@ -10,6 +10,8 @@
 | Employee tax 17% | utiče na sreću (−tax² ÷ 60), ne na platu | zvaničan članak v0.28.3 |
 | Management +2% učinka po poenu stata | članak v0.27 i API productionBonus | zvaničan |
 | Formule štete i bonusa bitke | merenja u igri i zajednica (war-era.vercel.app/combat) | zajednica, delimično potvrđeno |
+| Mastery: nivo 51 = 10.000 XP, +20% po nivou, max 70, 1 poen po nivou, primer 62.850 XP → nivo 54 | zvanični članak v0.28.6-beta (api2.warera.io article 6b1437f66d76ed0e3139d441), 5. 12. 2026 | zvaničan |
+| Mastery: XP iznad 50 = osnovni XP + 1,5 × bonus XP, raspon niskog/visokog kraja iz ukupnog XP-a | warera.unikhorne.dev/mastery (zajednica), 6. 12. 2026; poklapa se sa 3 primera iz članka, ostali nisu proveravani | zajednica, nije nezavisno proveren |
 | Bonusi regiona, države, depoziti | nije proveravano posle updatea | NEPROVEREno, ne računa se |
 | Lični rad, wooden case i pool loot | procena | okvirno |
 

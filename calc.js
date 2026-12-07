@@ -195,25 +195,37 @@ function getCap(){return String(ctCap.value).trim()===""?Infinity:numF(ctCap)*10
 let RECB=null,RECK="";
 // najmanji dnevni plus koji build mora da ostavi (traženje skilova ga diže, npr. na 20)
 let NETMIN=0;
+// režim preporuke: "farm" (najveći saldo dana), "sustain" (najveća šteta uz saldo >= NETMIN, današnje ponašanje), "push" (najveća šteta uz saldo >= −PUSHMIN)
+let MODE="sustain";
+// Push sme da ode u minus najviše do PUSHMIN coina dnevno (7. 12. 2026: bez limita Push preporučuje avion i saldo oko −12.870 dnevno, neupotrebljivo)
+let PUSHMIN=400;
+const netMin=()=>MODE==="push"?-PUSHMIN:NETMIN;
 const hasFit=()=>Object.values(D.equipment||{}).some(e=>e&&e.a!=null);
 // tokom traženja cene su iste, pa ih računamo jednom (inače je ovo najsporiji deo)
 function bestBuild(bonus,bpo){const own=!_PC;if(own)_PC=prices();try{return bestBuild0(bonus,bpo)}finally{if(own)_PC=null}}
 function bestBuild0(bonus,bpo){
   // bez cena po kvalitetu jača oprema izgleda besplatno, pa tad preporuka ne bira kvalitet nego koristi klizače
   const QS=hasFit()?[0,50,100]:[QDEF];
-  const bpv=bpo??getBP(),key=JSON.stringify(BASE)+"|"+bonus+"|"+bpv+"|"+getCT()+"|"+getCap()+"|"+mine.checked+"|"+JSON.stringify(OVR)+"|"+(D.updatedAt||"")+"|"+firmKey()+"|"+NETMIN;if(key===RECK)return RECB;
+  const bpv=bpo??getBP(),key=JSON.stringify(BASE)+"|"+bonus+"|"+bpv+"|"+getCT()+"|"+getCap()+"|"+mine.checked+"|"+JSON.stringify(OVR)+"|"+(D.updatedAt||"")+"|"+firmKey()+"|"+NETMIN+"|"+MODE+"|"+PUSHMIN;if(key===RECK)return RECB;
   // pill menja glavnu sesiju (+60%), pa se svaka varijanta traži posebno
   let best=null;const cands=[];for(const pill of["yes","no"]){const base={...REC,...NO2,bonus,bp:bpv,ct:getCT(),cap:getCap(),pill,mine:mine.checked?"yes":"no"};
   const M=[];for(let w=0;w<6;w++)for(let a=0;a<6;a++)for(const ammo in AMMOM)for(const food in FOODHP)for(const q of QS){if(!okA(w,ammo))continue;
     const st={...base,weap:String(w),armor:String(a),ammo,food,q1:q},r=calc(st);M.push({st,dmg:r.dmg,net:r.net})}
   // preporuka stoji na granici „u plusu“, pa bi sitna promena cene, bonusa ili bounty-ja prebacivala između skoro istih buildova (pun ljubičasti, pa tank i plavi…).
   // zato: nađi najveću štetu, pa među svim buildovima koji su joj blizu (manje od 1,5% razlike) uzmi onaj sa najviše plusa, što je stabilniji izbor
-  let bd=0;for(const x of M){if(x.net>=NETMIN&&x.dmg>bd)bd=x.dmg}
+  const nm=netMin();
+  if(MODE==="farm"){let c=null;
+    // Farm: najveći saldo, pri izjednačenju veća šteta (bez pravila 1,5%)
+    for(const x of M)if(!c||x.net>c.n+1e-9||(Math.abs(x.net-c.n)<=1e-9&&x.dmg>c.d))c={d:x.dmg,n:x.net,bd:x.dmg,st:x.st};
+    if(c)cands.push(c)}
+  else{
+  let bd=0;for(const x of M){if(x.net>=nm&&x.dmg>bd)bd=x.dmg}
   if(bd>0){let bn=-Infinity,c=null;
-    for(const x of M){if(x.net<NETMIN)continue;const d=x.dmg;
+    for(const x of M){if(x.net<nm)continue;const d=x.dmg;
       if(d>=bd*0.985&&(x.net>bn+1e-9||(Math.abs(x.net-bn)<=1e-9&&c&&d>c.d))){bn=x.net;c={d,n:x.net,bd,st:x.st}}}
-    cands.push(c)}}
-  if(cands.length){const BD=Math.max(...cands.map(c=>c.bd)),ok=cands.filter(c=>c.d>=BD*0.985);best=ok.reduce((a,c)=>c.n>a.n?c:a)}
+    cands.push(c)}}}
+  if(cands.length&&MODE==="farm")best=cands.reduce((a,c)=>c.n>a.n+1e-9||(Math.abs(c.n-a.n)<=1e-9&&c.d>a.d)?c:a);
+  else if(cands.length){const BD=Math.max(...cands.map(c=>c.bd)),ok=cands.filter(c=>c.d>=BD*0.985);best=ok.reduce((a,c)=>c.n>a.n?c:a)}
   if(best&&hasFit())best.st=tuneQ(best.st);
   const res=best?{s:best.st,r:calc(best.st)}:null;
   RECK=key;RECB=res;return res;
@@ -222,7 +234,7 @@ function bestBuild0(bonus,bpo){
 // Burst i ostatak mogu imati različit build. Biraju se zajedno: najveća ukupna šteta uz saldo dana >= NETMIN.
 let DAYK="",DAYB=null;
 function bestDay(bonus){const own=!_PC;if(own)_PC=prices();try{
-  const QS=hasFit()?[0,50,100]:[QDEF],bpv=getBP(),key=[JSON.stringify(BASE),bonus,bpv,getCT(),getCap(),mine.checked,JSON.stringify(OVR),D.updatedAt||"",firmKey(),NETMIN].join("|");
+  const QS=hasFit()?[0,50,100]:[QDEF],bpv=getBP(),key=[JSON.stringify(BASE),bonus,bpv,getCT(),getCap(),mine.checked,JSON.stringify(OVR),D.updatedAt||"",firmKey(),NETMIN,MODE,PUSHMIN].join("|");
   if(key===DAYK)return DAYB;
   const P=prices(),base={...REC,...NO2,bonus,bp:bpv,ct:getCT(),cap:getCap(),pill:"yes",mine:mine.checked?"yes":"no"};
   // 8h zaliha je 1,8× health i hunger obroka + 8h regena gladi; burst uzima pun health i punu traku gladi, ostatak ide drugom delu
@@ -241,10 +253,12 @@ function bestDay(bonus){const own=!_PC;if(own)_PC=prices();try{
   for(const B of FB)for(const O of FO){const c={B,O,t:tot(B,O)};all.push(c);if(!top||c.t.net>top.t.net)top=c}
   // redosled (2026-10-18): prvo najjači burst koji dan još može da pokrije, pa za njega ostatak sa najviše štete uz saldo dana u plusu.
   // sitne razlike (do 1,5%) se ne jure, da se izbor ne preskače zbog sitnih promena cena: tada pobeđuje više ukupne štete, pa više plusa
-  const ok=all.filter(c=>c.t.net>=NETMIN);let bb=0;for(const c of ok)if(c.B.dmg>bb)bb=c.B.dmg;
+  const nm=netMin(),ok=all.filter(c=>c.t.net>=nm);let bb=0;for(const c of ok)if(c.B.dmg>bb)bb=c.B.dmg;
   if(bb>0){const nb=ok.filter(c=>c.B.dmg>=bb*.985);let bd=0;for(const c of nb)if(c.t.dmg>bd)bd=c.t.dmg;
     for(const c of nb)if(c.t.dmg>=bd*.985&&(!best||c.t.net>best.t.net))best=c}
-  const fits=!!best;if(!best)best=top;
+  // Farm: najveći saldo dana, pa se minimum ne primenjuje
+  if(MODE==="farm"){for(const c of all)if(c.t.net>top.t.net+1e-9||(Math.abs(c.t.net-top.t.net)<=1e-9&&c.t.dmg>top.t.dmg))top=c;best=top}
+  const fits=MODE==="farm"||!!best;if(!best)best=top;
   if(!best){DAYK=key;DAYB=null;return null}
   let B=best.B,O=best.O;
   // kvalitet po komadu, istim redom: prvo burst (najviše štete naleta), pa ostatak (najviše ukupne štete), dok dan ostaje u plusu
@@ -253,7 +267,8 @@ function bestDay(bonus){const own=!_PC;if(own)_PC=prices();try{
     for(const k of["b","o"])for(let pass=0;pass<2;pass++)for(const sl of QSL)for(const q of QSTEP){
       const qs={...(k==="b"?qb:qo),[sl]:q},nB=k==="b"?part("b",B.st,qs):B,nO=k==="o"?part("o",O.st,qs):O,t=tot(nB,nO);
       const a=k==="b"?nB.dmg:t.dmg,c=k==="b"?B.dmg:cur.dmg;
-      if(t.net>=NETMIN&&(a>c+1||(Math.abs(a-c)<=1&&t.net>cur.net))){B=nB;O=nO;cur=t;if(k==="b")qb=qs;else qo=qs}}
+      const bolji=MODE==="farm"?(t.net>cur.net+1e-9):(t.net>=nm&&(a>c+1||(Math.abs(a-c)<=1&&t.net>cur.net)));
+      if(bolji){B=nB;O=nO;cur=t;if(k==="b")qb=qs;else qo=qs}}
     B={...B,st:{...B.st,qs1:qb}};O={...O,st:{...O.st,qs1:qo}}}
   const t=tot(B,O),sm=k=>B.x[k]+O.x[k];
   const inc={firms:dI.firms,rad:dI.rad,cases:sm("landed")*caseV,wooden:dI.wooden,pool:t.pool,scrap:sm("scrap"),bounty:t.bounty};
@@ -266,7 +281,8 @@ function tuneQ(st,extra=0){let s={...st,qs1:Object.fromEntries(QSL.map(k=>[k,(st
   let cur=calc(s);
   for(let pass=0;pass<2;pass++)for(const qk of["qs1"])for(const sl of QSL)for(const q of QSTEP){
     const t={...s,[qk]:{...s[qk],[sl]:q}},r=calc(t);
-    if(r.net+extra>=NETMIN&&(r.dmg>cur.dmg+1||(Math.abs(r.dmg-cur.dmg)<=1&&r.net>cur.net))){s=t;cur=r}}
+    const bolji=MODE==="farm"?(r.net>cur.net+1e-9):(r.net+extra>=netMin()&&(r.dmg>cur.dmg+1||(Math.abs(r.dmg-cur.dmg)<=1&&r.net>cur.net)));
+    if(bolji){s=t;cur=r}}
   return s}
 function firmKey(){const f=document.getElementById("firmMan"),w=document.getElementById("woodIn"),p=document.getElementById("poolIn");return[f,w,p].map(e=>e?e.value:"").join(",")}
 // dnevni snimci iz fajla data/wealth.json (GitHub zadatak snima članove MU), spojeni sa onim što pamti ovaj pregledač

@@ -10,6 +10,7 @@
 | Employee tax 17% | utiče na sreću (−tax² ÷ 60), ne na platu | zvaničan članak v0.28.3 |
 | Management +2% učinka po poenu stata | članak v0.27 i API productionBonus | zvaničan |
 | Formule štete i bonusa bitke | merenja u igri i zajednica (war-era.vercel.app/combat) | zajednica, delimično potvrđeno |
+| Režimi Farm / Sustain / Push | definicija ponašanja po zahtevu korisnika (7. 12. 2026, screenshot tuđeg alata, brojevi nisu preuzeti); Push limit minusa 400 je izbor korisnika | odluka korisnika, „Farm*” (bez pilule) neprovereno |
 | Bonusi regiona, države, depoziti | nije proveravano posle updatea | NEPROVEREno, ne računa se |
 | Lični rad, wooden case i pool loot | procena | okvirno |
 

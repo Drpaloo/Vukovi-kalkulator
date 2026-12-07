@@ -387,7 +387,7 @@ tr.cur td{background:var(--brass-soft)}
   </div>
   <div class="tab" id="tab-danas" hidden>
   <div class="topact" style="margin:0;display:grid;gap:6px"><div class="rez" id="rezOprema" role="group" aria-label="Režim preporuke opreme"><button type="button" class="rez-b" data-rez="farm" aria-pressed="false">Farm</button><button type="button" class="rez-b" data-rez="sustain" aria-pressed="true">Sustain</button><button type="button" class="rez-b" data-rez="push" aria-pressed="false">Push</button><button id="reset" type="button" class="rez-b">Moja oprema</button></div>
-  <p class="hint" id="rezNote2" style="margin:0"></p><div class="nfl" id="pushMinBox" hidden><label for="pushMin">Najviše minusa dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div></div>
+  <p class="hint" id="rezNote2" style="margin:0"></p><div class="nfl" id="pushMinBox" hidden><label for="pushMin">Koliko želiš da potrošiš dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div></div>
   <details class="panel" id="battleP" open><summary>Bitka koju danas biješ</summary>
       <fieldset id="battle"><legend class="h2like" hidden>Bitka koju danas biješ</legend>
         <div class="row"><input type="text" id="bLink" placeholder="Nalepi link bitke" autocomplete="off" aria-label="Link bitke"><button id="bLoad" type="button" class="btn" style="padding:8px 14px">Učitaj</button></div>
@@ -630,13 +630,13 @@ let QSEL=Object.fromEntries(QSL0.map(k=>[k,null]));
 try{const q=JSON.parse(localStorage.getItem("vk-q2"));if(q)QSL0.forEach(k=>{if([0,50,100].includes(q[k]))QSEL[k]=q[k]})}catch(e){}
 const QBTN=[[null,"Moj"],[0,"Min"],[50,"Avg"],[100,"Max"]];
 // režim preporuke (MODE je u calc.js): farm = najveći saldo dana, sustain = najveća šteta uz plus, push = najveća šteta uz saldo dana >= −PUSHMIN
-const REZNAME={farm:"Farm",sustain:"Sustain",push:"Push"},REZTXT={farm:"Farm: najveći saldo dana, šteta je samo ono što ostane. Optimizator skilova za sada radi kao Sustain.",sustain:"Sustain: najveća šteta uz saldo dana u plusu.",push:"Push: najveća šteta uz saldo dana ne niži od „Najviše minusa dnevno”, troši iz ušteđevine."};
+const REZNAME={farm:"Farm",sustain:"Sustain",push:"Push"},REZTXT={farm:"Farm: najveći saldo dana, šteta je samo ono što ostane. Optimizator skilova za sada radi kao Sustain.",sustain:"Sustain: najveća šteta uz saldo dana u plusu.",push:"Push: najveća šteta za iznos koji upišeš ispod (koliko coina dnevno si spreman da potrošiš više nego što zaradiš)."};
 let REZIM="sustain";try{const r=localStorage.getItem("vk-rezim");if(REZNAME[r])REZIM=r}catch(e){}
 MODE=REZIM;
 // Skilovi tab ostaje kako je bio: optimizator skilova uvek računa kao Sustain, bez obzira na izabrani režim opreme
 const skRezim=()=>{MODE="sustain"};
 function rezShow(){document.querySelectorAll(".rez-b[data-rez]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rez===REZIM)));
-  rezNote2.textContent=REZTXT[REZIM]+(REZIM==="push"?` Limit minusa: ${fmt(PUSHMIN)} dnevno.`:"");pushMinBox.hidden=REZIM!=="push"}
+  rezNote2.textContent=REZTXT[REZIM]+(REZIM==="push"?` Računato za potrošnju do ${fmt(PUSHMIN)} dnevno.`:"");pushMinBox.hidden=REZIM!=="push"}
 const pushSet=()=>{const v=parseFloat(String(pushMin.value).replace(",","."));PUSHMIN=isFinite(v)&&v>=0?v:400};
 try{const v=localStorage.getItem("vk-pushmin");if(v!=null&&isFinite(+v))pushMin.value=v}catch(e){}
 pushSet();
@@ -1206,7 +1206,7 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
 tSkM.addEventListener("click",e=>{const b=e.target.closest("button[data-k],button[data-e]");if(!b)return;SKTOUCH++;if(b.dataset.k)SKM[b.dataset.k]+=+b.dataset.d;else ECM[b.dataset.e]+=+b.dataset.d;skManual()});
 skMReset.addEventListener("click",()=>{SKTOUCH++;SKM=null;ECM=null;skLvl.value="";skManual()});
 skLvl.addEventListener("input",()=>{SKTOUCH++;skManual()});
-pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}rezShow();render()});
+pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}rezShow();if(REZIM==="push")findBest();else render()});
 // režim preporuke opreme: izbor se pamti, odmah primenjuje preporuku (zamenjuje staro dugme „Nađi najveću štetu”)
 function setRezim(r,primeni){REZIM=r;MODE=r;try{localStorage.setItem("vk-rezim",REZIM)}catch(x){}rezShow();if(primeni){findBest();openTry()}else render()}
 document.getElementById("rezOprema").addEventListener("click",e=>{const b=e.target.closest("button[data-rez]");if(b)setRezim(b.dataset.rez,true)});
@@ -1616,7 +1616,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="df5ae9aeac";
+const VKV="f736fd22e9";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

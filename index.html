@@ -146,6 +146,7 @@ details.adv[open]{display:grid;gap:16px}
 /* Skilovi: trakice nivoa */
 .skl{display:grid;gap:2px}
 .sktop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.rez{display:inline-flex;gap:6px}.rez-b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer}.rez-b[aria-pressed=true]{background:var(--brass);color:var(--panel);font-weight:600}
 .nfl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}.nfl>label{white-space:nowrap}
 .numf{display:inline-flex;align-items:stretch;height:40px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 .numf button{width:40px;border:0;background:transparent;color:var(--brass);font:inherit;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation}.numf button:active{background:rgba(212,170,70,.12)}
@@ -529,7 +530,10 @@ tr.cur td{background:var(--brass-soft)}
           <button id="skRun" type="button" class="btn">Predloži najbolje</button>
           <button id="skMReset" type="button" class="linkbtn">Vrati na tvoje skilove</button>
         </div>
-        <div class="nfl"><label for="skMin">Najmanji plus dnevno</label><span class="numf"><button type="button" data-nf="skMin" data-d="-5" aria-label="Manje">−</button><input type="text" id="skMin" value="20" inputmode="decimal" autocomplete="off"><button type="button" data-nf="skMin" data-d="5" aria-label="Više">+</button></span></div>
+        <div class="nfl" id="rezimBox"><label>Režim</label><span class="rez" role="group" aria-label="Režim preporuke"><button type="button" class="rez-b" data-rez="farm" aria-pressed="false">Farm</button><button type="button" class="rez-b" data-rez="sustain" aria-pressed="true">Sustain</button><button type="button" class="rez-b" data-rez="push" aria-pressed="false">Push</button></span></div>
+        <p class="hint" id="rezNote" style="margin:0"></p>
+        <div class="nfl" id="skMinBox"><label for="skMin">Najmanji plus dnevno</label><span class="numf"><button type="button" data-nf="skMin" data-d="-5" aria-label="Manje">−</button><input type="text" id="skMin" value="20" inputmode="decimal" autocomplete="off"><button type="button" data-nf="skMin" data-d="5" aria-label="Više">+</button></span></div>
+        <div class="nfl" id="pushMinBox" hidden><label for="pushMin">Najviše minusa dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div>
       </div>
       <div class="skcol sk-c">
         <div class="skcards">
@@ -593,7 +597,7 @@ tr.cur td{background:var(--brass-soft)}
   </div>
 </div>
 
-<script src="calc.js?v=2"></script>
+<script src="calc.js?v=3"></script>
 <script>
 
 function seg(id,opts){document.getElementById(id).innerHTML=Object.entries(opts).map(([k,v])=>`<input type="radio" name="${id}" id="${id}-${k}" value="${k}"><label for="${id}-${k}">${v}</label>`).join("")}
@@ -630,6 +634,17 @@ const QSL0=["weapon",...SLOTS];
 let QSEL=Object.fromEntries(QSL0.map(k=>[k,null]));
 try{const q=JSON.parse(localStorage.getItem("vk-q2"));if(q)QSL0.forEach(k=>{if([0,50,100].includes(q[k]))QSEL[k]=q[k]})}catch(e){}
 const QBTN=[[null,"Moj"],[0,"Min"],[50,"Avg"],[100,"Max"]];
+// režim preporuke (MODE je u calc.js): farm = najveći saldo dana, sustain = najveća šteta uz plus, push = najveća šteta uz saldo dana >= −PUSHMIN
+const REZNAME={farm:"Farm",sustain:"Sustain",push:"Push"},REZTXT={farm:"Farm: najveći saldo dana, šteta je samo ono što ostane. Optimizator skilova za sada radi kao Sustain.",sustain:"Sustain: najveća šteta uz saldo dana bar na „Najmanji plus dnevno”.",push:"Push: najveća šteta uz saldo dana ne niži od „Najviše minusa dnevno”, troši iz ušteđevine."};
+let REZIM="sustain";try{const r=localStorage.getItem("vk-rezim");if(REZNAME[r])REZIM=r}catch(e){}
+MODE=REZIM;
+// optimizator skilova poredi štetu, pa za Farm radi kao Sustain (Farm za skilove stiže u sledećoj fazi)
+const skRezim=()=>{if(MODE==="farm")MODE="sustain"};
+function rezShow(){document.querySelectorAll(".rez-b").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rez===REZIM)));
+  rezNote.textContent=REZTXT[REZIM];skMinBox.hidden=REZIM==="push";pushMinBox.hidden=REZIM!=="push"}
+const pushSet=()=>{const v=parseFloat(String(pushMin.value).replace(",","."));PUSHMIN=isFinite(v)&&v>=0?v:400};
+try{const v=localStorage.getItem("vk-pushmin");if(v!=null&&isFinite(+v))pushMin.value=v}catch(e){}
+pushSet();
 const QSTAT={weapon:"attack",helmet:"crit damage",chest:"armor",pants:"armor",boots:"dodge",gloves:"precision"};
 function qRange(sl,r){return sl==="weapon"?WR[r][0]:SLOTR[sl][r]}
 function qShow(){
@@ -807,11 +822,11 @@ function renderDebuff(){if(!window.dbfBody)return;const s=getState();
     `<p class="hint" style="margin:4px 0">${rn(o.w,WNAME[o.w])} · ${rn(o.a,SETM[o.a])} set · ${AMS[o.am]}.</p>${gearStats(o.x)}</details>`).join("")}
 function renderRec(){
   const b=bestDay(+bonus.value);
-  if(!b||!b.fits){recTitle.textContent="Sa ovim bonusom nijedan dan nije u plusu";recSteps.innerHTML="";recLedger.innerHTML="";recDmg.textContent="0";recNet.textContent="0";recK.textContent="0";recApply.hidden=true;
+  if(!b||!b.fits){recTitle.textContent=REZIM==="push"?"Nijedan dan ne staje u limit minusa":"Sa ovim bonusom nijedan dan nije u plusu";recSteps.innerHTML="";recLedger.innerHTML="";recDmg.textContent="0";recNet.textContent="0";recK.textContent="0";recApply.hidden=true;
     recNote.textContent="Izaberi bitku sa većim bonusom gore.";window._rec=null;return}
   recApply.hidden=false;const sB=b.sB,sR=b.sR,r=b.r,xB=b.xB,xR=b.xR;
   const bn=s=>`${rn(+s.weap,WNAME[+s.weap])} i ${rn(+s.armor,SETM[+s.armor])} set`,same=sB.weap===sR.weap&&sB.armor===sR.armor;
-  recTitle.innerHTML=same?`${bn(sB)} ceo dan`:`Burst: ${bn(sB)} · pa ${bn(sR)}`;
+  recTitle.innerHTML=(REZIM==="sustain"?"":`<span class="chip">${REZNAME[REZIM]}</span> `)+(same?`${bn(sB)} ceo dan`:`Burst: ${bn(sB)} · pa ${bn(sR)}`);
   // prihod i trošak celog dana (burst + ostatak) u dve kolone
   const ln=(l,v)=>`<div class="ln"><span>${l}</span><span class="n">${fmt(v,0)}</span></div>`,I=r.inc,O=r.out;
   recLedger.innerHTML=`<div class="cs"><h4>Trošak</h4>${ln("Habanje oružja",O.weapon)}${ln("Habanje seta",O.armor)}${ln("Hrana",O.food)}${ln("Municija",O.ammo)}${ln("Pill",O.pill)}<div class="ln tot"><span>Ukupno</span><span class="n">${fmt(r.O,0)}</span></div></div>`+
@@ -840,9 +855,9 @@ function renderRec(){
   recSteps.innerHTML=
     sess("1. Burst · puna zaliha",`pill + ${fmt(BASE.health)} health + ${BASE.hunger} obroka`,xB,sB.ammo,sB.food)+
     sess("2. Ostatak sesije",`regen health-a + ${fmt(xR.meals)} obroka, isti pill`,xR,sR.ammo,sR.food)+
-    wear+`<p class="hint" style="margin:8px 0 0"><b>Cena „do X“ na komadu je preporučen iznos: najviše što vredi da potrošiš na taj komad.</b> Ako je ponuda na marketu skuplja, bolje ga napravi. „Nivo“ je preporučen kvalitet komada (Min, Avg ili Max raspona stata) uz koji dan ostaje u plusu; za komad koji već nosiš preporuka ne važi: piše gde je tvoj komad u rasponu i koliko vredi na marketu. ${hasFit()?"Nivo je biran po komadu, za oba dela: najviše štete za uloženi novac uz saldo dana ≥ 0.":"Bez cena po kvalitetu nivo je svuda Avg (podrazumevano), jer ne mogu da izaberem po komadu."} Pretpostavka: cena komada raste linearno sa statom, po prodajama sa marketa. Računa se iz cena po kojima se komadi prodaju, a osvežava se na 6 sati, jer ponude ne mogu da se vide uživo, pa je to procena.</p>`;
+    wear+`<p class="hint" style="margin:8px 0 0"><b>Cena „do X“ na komadu je preporučen iznos: najviše što vredi da potrošiš na taj komad.</b> Ako je ponuda na marketu skuplja, bolje ga napravi. „Nivo“ je preporučen kvalitet komada (Min, Avg ili Max raspona stata) uz koji dan ostaje u okviru izabranog režima; za komad koji već nosiš preporuka ne važi: piše gde je tvoj komad u rasponu i koliko vredi na marketu. ${hasFit()?"Nivo je biran po komadu, za oba dela: najviše štete za uloženi novac uz saldo dana ≥ 0.":"Bez cena po kvalitetu nivo je svuda Avg (podrazumevano), jer ne mogu da izaberem po komadu."} Pretpostavka: cena komada raste linearno sa statom, po prodajama sa marketa. Računa se iz cena po kojima se komadi prodaju, a osvežava se na 6 sati, jer ponude ne mogu da se vide uživo, pa je to procena.</p>`;
   recDmg.textContent=fk(r.dmg);recNet.textContent=sg(r.net);recNet.style.color=r.net>=0?"var(--good)":"var(--bad)";recK.textContent=perK(r);recK.style.color=recNet.style.color;
-  recNote.textContent=`Dan je Burst sa punom zalihom (${fmt(BASE.health)} health-a i ${BASE.hunger} obroka), pa ostatak 8h zalihe (regen health-a i ostatak hrane), sve pod jednim pill-om; ukupno ~${fmt(r.h)} udaraca. Prvo je izabran najjači burst koji dan može da pokrije, pa ostatak sa najviše štete uz saldo dana u plusu, uz bonus ${b.base.bonus}%, ugovor ${(b.base.ct||0).toFixed(3)} i bounty ${b.base.bp.toFixed(3)} na 1k.`+(same?"":" Zato ostatak često nosi jeftiniju opremu: burst troši veći deo novca.")+` ${hasFit()?"":"Kvalitet je srednji za sve komade, jer još nemam cene po kvalitetu. Za izbor po komadu treba API ključ. "}Bounty na burst-u nije potvrđen (14.10 je isplata bila 0), pa saldo može biti manji. Računato po današnjim cenama.`;
+  recNote.textContent=(REZIM==='push'?`Push: saldo dana ${fmt(r.net,0)}, troši iz ušteđevine. `:REZIM==='farm'?`Farm: najveći saldo dana (${fmt(r.net,0)}). `:'')+`Dan je Burst sa punom zalihom (${fmt(BASE.health)} health-a i ${BASE.hunger} obroka), pa ostatak 8h zalihe (regen health-a i ostatak hrane), sve pod jednim pill-om; ukupno ~${fmt(r.h)} udaraca. ${REZIM==="sustain"?"Prvo je izabran najjači burst koji dan može da pokrije, pa ostatak sa najviše štete uz saldo dana u plusu":REZIM==="push"?`Biran je najjači dan čiji saldo nije ispod −${fmt(PUSHMIN)}`:"Biran je dan sa najvećim saldom"}, uz bonus ${b.base.bonus}%, ugovor ${(b.base.ct||0).toFixed(3)} i bounty ${b.base.bp.toFixed(3)} na 1k.`+(same||REZIM!=="sustain"?"":" Zato ostatak često nosi jeftiniju opremu: burst troši veći deo novca.")+` ${hasFit()?"":"Kvalitet je srednji za sve komade, jer još nemam cene po kvalitetu. Za izbor po komadu treba API ključ. "}Bounty na burst-u nije potvrđen (14.10 je isplata bila 0), pa saldo može biti manji. Računato po današnjim cenama.`;
   window._rec=sR;
 }
 // Burst je spojen u preporuku (renderRec / bestDay): dan = burst pa ostatak 8h zalihe
@@ -1086,7 +1101,7 @@ skRun.addEventListener("click",async()=>{
   const LV=(D.econ&&D.econ.sk&&D.econ.sk.lv)||null,ALL=[...SKK,...(LV?ECK:[])],lv=(D.plan&&D.plan.lvl)||50;
   const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)]));if(LV)ECK.forEach(k=>L0[k]=LV[k]||0);const ALLK=ALL.filter(k=>k!=="energy"||(LV&&LV.energy!=null));ALL.length=0;ALL.push(...ALLK);
   const free=D.freePts??FALLBACK.freePts??0,cost=L=>ALL.reduce((t,k)=>t+skCost(L[k]),0),budget=cost(L0)+free,B=SKB();
-  const mn=parseFloat(String(skMin.value).replace(",","."));NETMIN=isFinite(mn)?mn:20;
+  const mn=parseFloat(String(skMin.value).replace(",","."));NETMIN=isFinite(mn)?mn:20;skRezim();
   const ok=T=>ALL.every(k=>T[k]>=0&&T[k]<=10)&&skOk(T,lv)&&ECK.every(k=>!LV||T[k]===0||lv>=(ECUNL[k]||1))&&cost(T)<=budget;
   const MEMO=new Map();
   const ev=L=>{const key=ALL.map(k=>L[k]).join(".");if(MEMO.has(key))return MEMO.get(key);
@@ -1138,11 +1153,11 @@ skRun.addEventListener("click",async()=>{
     if(L.management>L0.management)eco.push(`management +${2*(L.management-L0.management)}% učinka radnika`);
     if(L.management<L0.management)eco.push(`management −${2*(L0.management-L.management)}% učinka radnika`)}
   const spent=D.spentPts??FALLBACK.spentPts??0,rc=spent*0.5;
-  skAdvice.innerHTML=(same||g<1.005?`<strong>Ne menjaj skilove.</strong> Nema rasporeda koji je bolji u svim bitkama, a da ti ostane bar ${fmt(NETMIN)} plusa dnevno.`
+  skAdvice.innerHTML=(same||g<1.005?`<strong>Ne menjaj skilove.</strong> Nema rasporeda koji je bolji u svim bitkama, a da ${MODE==="push"?`saldo dana ne padne ispod −${fmt(PUSHMIN)}`:`ti ostane bar ${fmt(NETMIN)} plusa dnevno`}.`
     :g<1.05?`<strong>Ne isplati se reset.</strong> Najviše što sigurno dobijaš je +${fmt((g-1)*100,1)}% štete u najgoroj bitki, a reset košta ~${fmt(rc)} coins i zaključava skilove na 7 dana. Predlog je samo za ideju gde da staviš sledeće poene.`
-    :`<strong>Predlog je bolji u svim bitkama, najmanje +${fmt((g-1)*100,1)}% štete, uz bar ${fmt(NETMIN)} plusa dnevno.</strong> Reset košta 0,5 coina po potrošenom poenu (~${fmt(rc)} coins za tvojih ${spent}) i zaključava skilove na 7 dana.`)+
+    :`<strong>Predlog je bolji u svim bitkama, najmanje +${fmt((g-1)*100,1)}% štete, uz ${MODE==="push"?`saldo dana ne niži od −${fmt(PUSHMIN)}`:`bar ${fmt(NETMIN)} plusa dnevno`}.</strong> Reset košta 0,5 coina po potrošenom poenu (~${fmt(rc)} coins za tvojih ${spent}) i zaključava skilove na 7 dana.`)+
     (eco.length&&!same&&g>=1.005?` Uz to: ${esc(eco.join(", "))}.`:"")+(same||g<1.005?"":touched?" Predlog NIJE upisan u skilove jer si ih u međuvremenu menjao; klikni „Predloži najbolje” ponovo ako ga želiš.":" Predlog je upisan u skilove, a „Vrati na tvoje skilove” vraća tvoje stanje.")+` Proverio sam ${MEMO.size} rasporeda.`;
-  }finally{_lock=false;NETMIN=0;RECK="";skRun.disabled=false;planFill();if(SKPLAN)setTimeout(()=>plRun.click(),0)}
+  }finally{_lock=false;NETMIN=0;MODE=REZIM;RECK="";skRun.disabled=false;planFill();if(SKPLAN)setTimeout(()=>plRun.click(),0)}
 });
 // kartice gore
 function showTab(t){if(t==="skilovi")setTimeout(skManual,0);if(t==="skilovi")planFill();document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===t));
@@ -1179,11 +1194,11 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
     (LV?`<div class="skg">Ekonomski skilovi</div>`+EK.map(k=>row(skName(k),ecoVal(k,ECM[k]),ECM[k],LV[k],"data-e",k,skName(k),ECM[k]<=0,ECM[k]>=10||ECM[k]+1>left||(ECM[k]===0&&T<(ECUNL[k]||1)))).join(""):"");
   skLeft.textContent=`${T>lvNow?`Nivo ${T} (sad ${lvNow}): +${PTS_PER_LVL*(T-lvNow)} poena. `:""}Ostalo ${left} od ${budget} poena. Broj na + je cena sledećeg nivoa.`;
   // kartice poštuju „Najmanji plus dnevno”, isto kao „Predloži najbolje”
-  const nm0=NETMIN;NETMIN=plNum(skMin,20);let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withEco(ECM,()=>withSk(SKM,()=>bestBuild(B)))}finally{NETMIN=nm0}
+  const nm0=NETMIN,md0=MODE;NETMIN=plNum(skMin,20);skRezim();let cur,neu;const B=+bonus.value;try{cur=bestBuild(B);neu=withEco(ECM,()=>withSk(SKM,()=>bestBuild(B)))}finally{NETMIN=nm0;MODE=md0}
   const my=withEco(ECM,()=>withSk(SKM,()=>calc(getState()))),my0=calc(getState());
   skCurD.textContent=cur?fk(cur.r.dmg):"–";skCurN.textContent=cur?`saldo ${sg(cur.r.net)} na dan`:"nijedan build ne daje toliki plus";
   skNewD.textContent=neu?fk(neu.r.dmg):"–";skNewN.textContent=neu?`saldo ${sg(neu.r.net)} na dan${cur&&cur.r.dmg?` · ${sg((neu.r.dmg/cur.r.dmg-1)*100)}% štete`:""}`:"nijedan build ne daje toliki plus";
-  skCardNote.textContent=`Šteta dnevno uz najbolju opremu i potrošne koji te ostavljaju u plusu, bonus bitke ${B}%.`;
+  skCardNote.textContent=`Šteta dnevno uz najbolju opremu i potrošne ${MODE==="push"?`uz saldo dana ne niži od −${fmt(PUSHMIN)}`:"koji te ostavljaju u plusu"}, bonus bitke ${B}%.`;
   const dl=(a,b,pct)=>{const d=b-a;if(Math.abs(d)<1e-9)return`<td class="n">–</td>`;const c=d>0?"var(--good)":"var(--bad)";return`<td class="n" style="color:${c}">${d>0?"+":"−"}${pct?fmt(Math.abs(d/(a||1))*100,1)+"%":fmt(Math.abs(d),pct===false?1:0)}</td>`};
   const cell=(a,b,f,pct)=>`<td class="n">${f(a)}</td><td class="n">${f(b)}</td>${dl(a,b,pct)}`;
   tSkR.innerHTML=`<tr><th></th><th class="n">Sad</th><th class="n">Tvoj raspored</th><th class="n">Razlika</th></tr>`+
@@ -1197,9 +1212,13 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
 tSkM.addEventListener("click",e=>{const b=e.target.closest("button[data-k],button[data-e]");if(!b)return;SKTOUCH++;if(b.dataset.k)SKM[b.dataset.k]+=+b.dataset.d;else ECM[b.dataset.e]+=+b.dataset.d;skManual()});
 skMReset.addEventListener("click",()=>{SKTOUCH++;SKM=null;ECM=null;skLvl.value="";skManual()});
 skLvl.addEventListener("input",()=>{SKTOUCH++;skManual()});
+pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}render();skMin.dispatchEvent(new Event("input"))});
+document.getElementById("rezimBox").addEventListener("click",e=>{const b=e.target.closest("button[data-rez]");if(!b)return;REZIM=b.dataset.rez;MODE=REZIM;
+  try{localStorage.setItem("vk-rezim",REZIM)}catch(x){}rezShow();render();skMin.dispatchEvent(new Event("input"))});
+rezShow();
 // −/+ uz polja: nivo ide od sadašnjeg do 50, najmanji plus po 5 coina (ne ispod 0)
 document.getElementById("tab-skilovi").addEventListener("click",e=>{const b=e.target.closest("button[data-nf]");if(!b)return;e.preventDefault();const el=document.getElementById(b.dataset.nf),d=+b.dataset.d;
-  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(50,T+d));el.value=v===now?"":String(v)}else{el.value=String(Math.max(0,plNum(el,20)+d))}
+  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(50,T+d));el.value=v===now?"":String(v)}else{el.value=String(Math.max(0,plNum(el,el===pushMin?400:20)+d))}
   el.dispatchEvent(new Event("input"))});skMin.addEventListener("input",skManual);
 // ---- Plan 7 dana ----
 // medijana skilova ratnih igrača iz nedeljne rang liste štete (10.10.2026, 116 igrača), po nivou
@@ -1233,7 +1252,7 @@ plRun.addEventListener("click",async()=>{
   const C0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),eco=SKPLAN?SKPLAN.eco:ecoPts(),tot0=(D.spentPts??0)+(D.freePts??0);
   const L=SKPLAN?{...SKPLAN.L}:{...C0},budget=Math.max(skCostL(L),tot0-eco),lvBase=P.xp!=null?P.xp:xpAt(lv);
   const ecoTxt=SKPLAN&&SKPLAN.ecoNote?` Eko skilovi po predlogu iz Skilova: ${SKPLAN.ecoNote}.`:` Ekonomski skilovi (${eco} poena) ostaju isti.`;
-  NETMIN=plNum(skMin,20);plRun.disabled=true;plOut.hidden=true;plSum.textContent="Računam…";
+  NETMIN=plNum(skMin,20);skRezim();plRun.disabled=true;plOut.hidden=true;plSum.textContent="Računam…";
   const pe=(T,o)=>withEco(SKPLAN&&SKPLAN.E,()=>planEval(T,o));
   try{const cur=pe(L,o);await yld();
     // 7 dana: XP raste, svaki novi nivo daje 4 poena; poen ide tamo gde najviše diže štetu po potrošenom poenu
@@ -1263,7 +1282,7 @@ plRun.addEventListener("click",async()=>{
       plFree.textContent=!cmp?"Važi samo za tvoj nivo.":!fr?"Nemaš neraspoređenih poena.":
         put.length?`Imaš ${fr} slobodnih poena. Bez reseta stavi: ${put.join(", ")}${left?`, a ${left} ${left===1?"poen čuvaj":"poena čuvaj"} za sledeći nivo`:""}. Šteta raste na oko ${fk(c0.dmg)} dnevno. Kad uradiš reset, svi poeni idu po planu iz tabele gore.`
         :`Imaš ${fr} slobodnih poena, ali nijedan sledeći nivo skila ne staje u njih ili ne diže štetu. Čuvaj ih.`}
-  }finally{NETMIN=0;RECK="";plRun.disabled=false}});
+  }finally{NETMIN=0;MODE=REZIM;RECK="";plRun.disabled=false}});
 // ---- Ekonomija (prikaz): formule su u calc.js ----
 const ITN={lightAmmo:"Light ammo",ammo:"Ammo",heavyAmmo:"Heavy ammo",steel:"Steel",concrete:"Concrete",limestone:"Limestone",bread:"Bread",grain:"Grain",livestock:"Livestock",lead:"Lead",petroleum:"Petroleum",oil:"Oil",cocain:"Pill",coca:"Mysterious plant",wood:"Wood",paper:"Paper"},itName=it=>ITEM[it]||ITN[it]||it;
 ecRun.addEventListener("click",()=>{const E=D.econ;if(!E||!D.firms.length){ecSum.textContent=D.firms.length?"Nema podataka o ekonomiji.":"Nemaš aktivnih firmi.";return}

@@ -1051,14 +1051,14 @@ bLoad.addEventListener("click",loadLink);
 bLink.addEventListener("keydown",e=>{if(e.key==="Enter")loadLink()});
 bPick.addEventListener("change",async()=>{if(!bPick.value)return;bInfo.textContent="Učitavam bitku…";try{pickBattle(await battleById(bPick.value))}catch(e){bInfo.textContent="Ne mogu da učitam tu bitku."}});
 // dugmad su gore, a rezultat se vidi u „Probaj svoj build“, pa ga otvaramo
-const openTry=()=>{const d=document.getElementById("weap").closest("details");if(d&&!d.open)d.open=true;if(d)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),50)};
+const openTry=()=>{const d=document.getElementById("weap").closest("details");if(d&&!d.open)d.open=true};
 reset.addEventListener("click",()=>{APQ=null;setState({...getState(),...(CUR||{})});render();openTry()});
 repOpen.addEventListener("click",()=>openShare("rep"));
 guideOpen.addEventListener("click",()=>openShare("guide"));
 shareClose.addEventListener("click",()=>{share.hidden=true});
 repCopy.addEventListener("click",copyText);
 repImg.addEventListener("click",saveImg);
-recApply.addEventListener("click",()=>{if(window._rec){const x={...window._rec};setState(x);APQ=x.qs1?{qs1:x.qs1,qs2:x.qs2}:null;render();document.querySelector(".strip").scrollIntoView({behavior:"smooth"})}});
+recApply.addEventListener("click",()=>{if(window._rec){const x={...window._rec};setState(x);APQ=x.qs1?{qs1:x.qs1,qs2:x.qs2}:null;render()}});
 function craftPanel(){
   const m=D.craftMats||FALLBACK.craftMats,sP=m.scraps.bid,tP=m.steel.ask,T=craftTiers(),hasAlb=T.some(t=>t.alb!=null);
   craftNote.textContent=`Nasumična izrada daje bilo koji komad te boje: oružje 30%, svaki deo seta 14%, a kvalitet je nasumičan. Vrednost je prosečna tržišna cena onoga što padne`+
@@ -1627,7 +1627,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="4dfea6adf7";
+const VKV="11fa385119";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

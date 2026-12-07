@@ -1432,7 +1432,14 @@ hardReset.addEventListener("click",()=>{if(!hardReset.dataset.arm){hardReset.dat
  document.querySelectorAll("legend,details.panel>summary,section.panel>h2,.panel>h2").forEach(el=>{if(el.querySelector(".ic"))return;const t=el.textContent.trim(),r=R.find(([re])=>re.test(t));if(!r)return;
   el.insertAdjacentHTML("afterbegin",`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[r[1]]}</svg>`)})}
 {const tp=document.querySelector(".topact"),bp=document.getElementById("rec");if(tp&&bp)bp.after(tp);
- {const o=document.getElementById("bonusO"),t=document.getElementById("bSum");if(o&&t){const u=()=>{t.textContent="bonus "+o.textContent};u();new MutationObserver(u).observe(o,{childList:true,characterData:true,subtree:true})}}
+ // Ekran se ne pomera pri promeni builda: kliknuti deo držimo na istom mestu (Safari nema scroll anchoring)
+{const app=document.getElementById("app");let an=null;
+ const stab=t=>{const x=t.closest("[id]");return x&&x!==app&&!x.matches("[id^=tab-]")?x:t};
+ const keep=()=>{if(!an||Date.now()>an.until)return;const el=an.el;if(!el.isConnected)return;const d=el.getBoundingClientRect().top-an.top;if(Math.abs(d)>1)window.scrollBy(0,d)};
+ const arm=()=>{keep();[0,60,200,500,1000].forEach(ms=>setTimeout(keep,ms))};
+ app.addEventListener("pointerdown",e=>{const t=e.target.closest("button,label,input,select");if(!t||t.closest(".tabs")){an=null;return}const el=stab(t);an={el,top:el.getBoundingClientRect().top,until:Date.now()+1500}},true);
+ ["click","input","change"].forEach(n=>app.addEventListener(n,()=>{if(an)arm()},false))}
+{const o=document.getElementById("bonusO"),t=document.getElementById("bSum");if(o&&t){const u=()=>{t.textContent="bonus "+o.textContent};u();new MutationObserver(u).observe(o,{childList:true,characterData:true,subtree:true})}}
  const bl=document.querySelector('label[for="bonus"]');if(bl)bl.innerHTML='Ukupan bonus bitke <span class="hint">računa se sam iz bitke</span>';}
 // /IKONE
 let APIQ=0;const APIW=[],APIC=new Map(),slp=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1627,7 +1634,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="11fa385119";
+const VKV="2e4196fe0e";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

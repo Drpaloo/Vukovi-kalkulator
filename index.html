@@ -274,6 +274,18 @@ tr.cur td{background:var(--brass-soft)}
   .panel{border-radius:12px}
 }
 /* /TEMA */
+
+/* Dizajn 2026-12-07: jedna velika kartica na vrhu, ostalo sklopljeno */
+#rec{background:linear-gradient(160deg,var(--brass-soft),var(--panel))}
+#rec #recNet{font-size:40px;font-weight:700}
+#rec .hd{border-top:1px solid var(--line);padding-top:8px}
+#recApply{padding:14px;font-size:16px;width:100%}
+details.panel>summary .bsum{margin-left:auto;font-family:var(--mono);font-size:13px;font-weight:400;color:var(--brass);text-align:right;min-width:0}
+details.panel>summary:has(.bsum)::after{content:"▾";margin-left:10px;font-size:14px}
+details.panel[open]>summary:has(.bsum)::after{content:"▴"}
+#battleP .range{margin-top:12px}
+details.panel>summary:has(.bsum)>span:first-child{white-space:nowrap}details.panel>summary .bsum{font-size:12px}
+@media (min-width:900px){#tab-danas:not([hidden]){display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start;grid-auto-rows:min-content}#tab-danas>#rec{grid-column:1;grid-row:1/span 12}#tab-danas>:not(#rec){grid-column:2}}
 </style>
 </head><body>
 
@@ -386,9 +398,21 @@ tr.cur td{background:var(--brass-soft)}
     <p class="hint" id="resetNote" style="margin-top:6px">Briše sačuvana podešavanja u ovom browseru i učitava stranicu ponovo. Ime i ključ ostaju.</p>
   </div>
   <div class="tab" id="tab-danas" hidden>
+  <details class="panel hero" id="rec" aria-live="polite" open><summary>Preporuka za ovu bitku</summary>
+    <h2 id="recTitle">Računam…</h2>
+    <div class="nums">
+      <div class="stat"><span class="k">Šteta / dan</span><span class="v" id="recDmg">0</span></div>
+      <div class="stat"><span class="k">Saldo / dan</span><span class="v" id="recNet">0</span></div>
+      <div class="stat"><span class="k">Trošak na 1k štete</span><span class="v" id="recK">0</span></div>
+    </div>
+    <details class="det hd"><summary>Trošak i prihod</summary><div id="recLedger" class="ldg"></div></details>
+    <details class="det hd"><summary>Burst plan i korak po korak</summary><div id="recSteps" class="rsteps"></div></details>
+    <button id="recApply" type="button" class="btn">Primeni preporuku u kalkulator</button>
+    <details class="det hd"><summary>Objašnjenje preporuke</summary><p class="hint" id="recNote" style="margin:0"></p></details>
+  </details>
   <div class="topact" style="margin:0;display:grid;gap:6px"><div class="rez" id="rezOprema" role="group" aria-label="Režim preporuke opreme"><button type="button" class="rez-b" data-rez="farm" aria-pressed="false">Farm</button><button type="button" class="rez-b" data-rez="sustain" aria-pressed="true">Sustain</button><button type="button" class="rez-b" data-rez="push" aria-pressed="false">Push</button><button id="reset" type="button" class="rez-b">Moja oprema</button></div>
   <p class="hint" id="rezNote2" style="margin:0"></p><div class="nfl" id="pushMinBox" hidden><label for="pushMin">Koliko želiš da potrošiš dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div></div>
-  <details class="panel" id="battleP" open><summary>Bitka koju danas biješ</summary>
+  <details class="panel" id="battleP"><summary><span>Bitka koju danas biješ</span><span class="bsum" id="bSum">bonus 70%</span></summary>
       <fieldset id="battle"><legend class="h2like" hidden>Bitka koju danas biješ</legend>
         <div class="row"><input type="text" id="bLink" placeholder="Nalepi link bitke" autocomplete="off" aria-label="Link bitke"><button id="bLoad" type="button" class="btn" style="padding:8px 14px">Učitaj</button></div>
         <select id="bPick" aria-label="Bitke sa naredbom"></select>
@@ -415,27 +439,13 @@ tr.cur td{background:var(--brass-soft)}
         <input type="range" id="bonus" min="-100" max="150" step="0.01" value="70">
       </div>
   </details>
-  <details class="panel hero" id="rec" aria-live="polite" open><summary>Preporuka za ovu bitku</summary>
-    <h2 id="recTitle">Računam…</h2>
-    <div class="nums">
-      <div class="stat"><span class="k">Šteta / dan</span><span class="v" id="recDmg">0</span></div>
-      <div class="stat"><span class="k">Saldo / dan</span><span class="v" id="recNet">0</span></div>
-      <div class="stat"><span class="k">Trošak na 1k štete</span><span class="v" id="recK">0</span></div>
-    </div>
-    <div id="recLedger" class="ldg"></div>
-    <div id="recSteps" class="rsteps"></div>
-    <button id="recApply" type="button" class="btn">Primeni preporuku u kalkulator</button>
-    <p class="hint" id="recNote" style="margin:0"></p>
-  </details>
-  <details class="panel" id="hpf" open><summary>Kad ti se napuni health</summary>
-    <h2 id="hpTitle" style="margin:0">Računam…</h2>
+  <details class="panel" id="hpf"><summary><span>Kad ti se napuni health</span><span class="bsum" id="hpTitle">Računam…</span></summary>
     <div id="hpBody" style="font-size:14px;line-height:1.5;color:var(--muted,#9aa7bd)"></div>
     <label style="display:flex;align-items:center;gap:8px;font-size:14px">Spavam / nisam u igri
       <select id="hpSleep" style="background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit"><option value="4">4 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="12">12 h</option></select></label>
     <div id="hpSus" class="rsteps"></div>
   </details>
-  <details class="panel" id="dbf" open><summary>Pill debuff, preliv</summary>
-    <h2 id="dbfTitle" style="margin:0">Računam…</h2>
+  <details class="panel" id="dbf"><summary><span>Pill debuff, preliv</span><span class="bsum" id="dbfTitle">Računam…</span></summary>
     <div id="dbfBody" style="font-size:14px;line-height:1.5;color:var(--muted,#9aa7bd)"></div>
     <div class="tbl-wrap"><table class="t" id="dbfTbl"></table></div>
     <div id="dbfDet" class="rsteps"></div>
@@ -1041,14 +1051,14 @@ bLoad.addEventListener("click",loadLink);
 bLink.addEventListener("keydown",e=>{if(e.key==="Enter")loadLink()});
 bPick.addEventListener("change",async()=>{if(!bPick.value)return;bInfo.textContent="Učitavam bitku…";try{pickBattle(await battleById(bPick.value))}catch(e){bInfo.textContent="Ne mogu da učitam tu bitku."}});
 // dugmad su gore, a rezultat se vidi u „Probaj svoj build“, pa ga otvaramo
-const openTry=()=>{const d=document.getElementById("weap").closest("details");if(d&&!d.open)d.open=true;if(d)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),50)};
+const openTry=()=>{const d=document.getElementById("weap").closest("details");if(d&&!d.open)d.open=true};
 reset.addEventListener("click",()=>{APQ=null;setState({...getState(),...(CUR||{})});render();openTry()});
 repOpen.addEventListener("click",()=>openShare("rep"));
 guideOpen.addEventListener("click",()=>openShare("guide"));
 shareClose.addEventListener("click",()=>{share.hidden=true});
 repCopy.addEventListener("click",copyText);
 repImg.addEventListener("click",saveImg);
-recApply.addEventListener("click",()=>{if(window._rec){const x={...window._rec};setState(x);APQ=x.qs1?{qs1:x.qs1,qs2:x.qs2}:null;render();document.querySelector(".strip").scrollIntoView({behavior:"smooth"})}});
+recApply.addEventListener("click",()=>{if(window._rec){const x={...window._rec};setState(x);APQ=x.qs1?{qs1:x.qs1,qs2:x.qs2}:null;render()}});
 function craftPanel(){
   const m=D.craftMats||FALLBACK.craftMats,sP=m.scraps.bid,tP=m.steel.ask,T=craftTiers(),hasAlb=T.some(t=>t.alb!=null);
   craftNote.textContent=`Nasumična izrada daje bilo koji komad te boje: oružje 30%, svaki deo seta 14%, a kvalitet je nasumičan. Vrednost je prosečna tržišna cena onoga što padne`+
@@ -1421,7 +1431,15 @@ hardReset.addEventListener("click",()=>{if(!hardReset.dataset.arm){hardReset.dat
   [/^Tvoje bitke/,"swords"],[/^Oprema za/,"shield"],[/^Izrada/,"hammer"],[/^Case/,"box"],[/^Cene/,"coin"],[/^Poređenje|^Sve kombinacije/,"scale"],[/^Skilovi/,"bars"],[/^Firme/,"factory"],[/^Najbolji proizvodi/,"map"],[/^Statovi/,"bars"],[/^Probaj/,"user"],[/^Dnevni obračun/,"ledger"],[/^Šta da proizvode/,"factory"],[/^Raspored skilova|^Napravi svoj raspored|^Slobodni poeni|^Gde idu/,"bars"],[/^Održiv build/,"star"]];
  document.querySelectorAll("legend,details.panel>summary,section.panel>h2,.panel>h2").forEach(el=>{if(el.querySelector(".ic"))return;const t=el.textContent.trim(),r=R.find(([re])=>re.test(t));if(!r)return;
   el.insertAdjacentHTML("afterbegin",`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${P[r[1]]}</svg>`)})}
-{const tp=document.querySelector(".topact"),bp=document.getElementById("battleP");if(tp&&bp)bp.after(tp);
+{const tp=document.querySelector(".topact"),bp=document.getElementById("rec");if(tp&&bp)bp.after(tp);
+ // Ekran se ne pomera pri promeni builda: kliknuti deo držimo na istom mestu (Safari nema scroll anchoring)
+{const app=document.getElementById("app");let an=null;
+ const stab=t=>{const x=t.closest("[id]");return x&&x!==app&&!x.matches("[id^=tab-]")?x:t};
+ const keep=()=>{if(!an||Date.now()>an.until)return;const el=an.el;if(!el.isConnected)return;const d=el.getBoundingClientRect().top-an.top;if(Math.abs(d)>1)window.scrollBy(0,d)};
+ const arm=()=>{keep();[0,60,200,500,1000].forEach(ms=>setTimeout(keep,ms))};
+ app.addEventListener("pointerdown",e=>{const t=e.target.closest("button,label,input,select");if(!t||t.closest(".tabs")){an=null;return}const el=stab(t);an={el,top:el.getBoundingClientRect().top,until:Date.now()+1500}},true);
+ ["click","input","change"].forEach(n=>app.addEventListener(n,()=>{if(an)arm()},false))}
+{const o=document.getElementById("bonusO"),t=document.getElementById("bSum");if(o&&t){const u=()=>{t.textContent="bonus "+o.textContent};u();new MutationObserver(u).observe(o,{childList:true,characterData:true,subtree:true})}}
  const bl=document.querySelector('label[for="bonus"]');if(bl)bl.innerHTML='Ukupan bonus bitke <span class="hint">računa se sam iz bitke</span>';}
 // /IKONE
 let APIQ=0;const APIW=[],APIC=new Map(),slp=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1616,7 +1634,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="f736fd22e9";
+const VKV="1434d38e30";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

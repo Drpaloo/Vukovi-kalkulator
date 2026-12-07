@@ -146,7 +146,7 @@ details.adv[open]{display:grid;gap:16px}
 /* Skilovi: trakice nivoa */
 .skl{display:grid;gap:2px}
 .sktop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.rez{display:inline-flex;gap:6px}.rez-b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer}.rez-b[aria-pressed=true]{background:var(--brass);color:var(--panel);font-weight:600}
+.rez{display:inline-flex;flex-wrap:wrap;gap:6px}details.panel.hero{display:block}#rec>:not(summary),#hpf>:not(summary),#dbf>:not(summary){margin-top:12px}.rez-b{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg);color:var(--ink);cursor:pointer}.rez-b[aria-pressed=true]{background:var(--brass);color:var(--panel);font-weight:600}
 .nfl{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink)}.nfl>label{white-space:nowrap}
 .numf{display:inline-flex;align-items:stretch;height:40px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg)}
 .numf button{width:40px;border:0;background:transparent;color:var(--brass);font:inherit;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation}.numf button:active{background:rgba(212,170,70,.12)}
@@ -386,9 +386,10 @@ tr.cur td{background:var(--brass-soft)}
     <p class="hint" id="resetNote" style="margin-top:6px">Briše sačuvana podešavanja u ovom browseru i učitava stranicu ponovo. Ime i ključ ostaju.</p>
   </div>
   <div class="tab" id="tab-danas" hidden>
-  <div class="btnrow topact" style="margin:0"><button id="best" type="button" class="btn">Nađi najveću štetu koja je u plusu</button><button id="reset" type="button" class="btn ghost">Vrati opremu koju sad nosiš</button></div>
-  <section class="panel" id="battleP">
-      <fieldset id="battle"><legend class="h2like">Bitka koju danas biješ</legend>
+  <div class="topact" style="margin:0;display:grid;gap:6px"><div class="rez" id="rezOprema" role="group" aria-label="Režim preporuke opreme"><button type="button" class="rez-b" data-rez="farm" aria-pressed="false">Farm</button><button type="button" class="rez-b" data-rez="sustain" aria-pressed="true">Sustain</button><button type="button" class="rez-b" data-rez="push" aria-pressed="false">Push</button><button id="reset" type="button" class="rez-b">Moja oprema</button></div>
+  <p class="hint" id="rezNote2" style="margin:0"></p><div class="nfl" id="pushMinBox" hidden><label for="pushMin">Koliko želiš da potrošiš dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div></div>
+  <details class="panel" id="battleP" open><summary>Bitka koju danas biješ</summary>
+      <fieldset id="battle"><legend class="h2like" hidden>Bitka koju danas biješ</legend>
         <div class="row"><input type="text" id="bLink" placeholder="Nalepi link bitke" autocomplete="off" aria-label="Link bitke"><button id="bLoad" type="button" class="btn" style="padding:8px 14px">Učitaj</button></div>
         <select id="bPick" aria-label="Bitke sa naredbom"></select>
         <span class="hint" id="bInfo"></span>
@@ -413,9 +414,8 @@ tr.cur td{background:var(--brass-soft)}
         <label for="bonus">Ukupan bonus bitke. Sam se računa kad izabereš bitku.</label><output id="bonusO" for="bonus">70%</output>
         <input type="range" id="bonus" min="-100" max="150" step="0.01" value="70">
       </div>
-  </section>
-  <section class="panel hero" id="rec" aria-live="polite">
-    <div class="eyebrow">Preporuka za ovu bitku</div>
+  </details>
+  <details class="panel hero" id="rec" aria-live="polite" open><summary>Preporuka za ovu bitku</summary>
     <h2 id="recTitle">Računam…</h2>
     <div class="nums">
       <div class="stat"><span class="k">Šteta / dan</span><span class="v" id="recDmg">0</span></div>
@@ -426,22 +426,20 @@ tr.cur td{background:var(--brass-soft)}
     <div id="recSteps" class="rsteps"></div>
     <button id="recApply" type="button" class="btn">Primeni preporuku u kalkulator</button>
     <p class="hint" id="recNote" style="margin:0"></p>
-  </section>
-  <section class="panel" id="hpf" style="display:grid;gap:8px">
-    <div class="eyebrow">Kad ti se napuni health</div>
+  </details>
+  <details class="panel" id="hpf" open><summary>Kad ti se napuni health</summary>
     <h2 id="hpTitle" style="margin:0">Računam…</h2>
     <div id="hpBody" style="font-size:14px;line-height:1.5;color:var(--muted,#9aa7bd)"></div>
     <label style="display:flex;align-items:center;gap:8px;font-size:14px">Spavam / nisam u igri
       <select id="hpSleep" style="background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:4px 6px;font:inherit"><option value="4">4 h</option><option value="6">6 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="9">9 h</option><option value="10">10 h</option><option value="12">12 h</option></select></label>
     <div id="hpSus" class="rsteps"></div>
-  </section>
-  <section class="panel" id="dbf" style="display:grid;gap:8px">
-    <div class="eyebrow">Pill debuff, preliv</div>
+  </details>
+  <details class="panel" id="dbf" open><summary>Pill debuff, preliv</summary>
     <h2 id="dbfTitle" style="margin:0">Računam…</h2>
     <div id="dbfBody" style="font-size:14px;line-height:1.5;color:var(--muted,#9aa7bd)"></div>
     <div class="tbl-wrap"><table class="t" id="dbfTbl"></table></div>
     <div id="dbfDet" class="rsteps"></div>
-  </section>
+  </details>
   <details class="panel" id="tryP">
     <summary>Probaj svoj build</summary>
     <div style="display:grid;gap:16px">
@@ -530,10 +528,7 @@ tr.cur td{background:var(--brass-soft)}
           <button id="skRun" type="button" class="btn">Predloži najbolje</button>
           <button id="skMReset" type="button" class="linkbtn">Vrati na tvoje skilove</button>
         </div>
-        <div class="nfl" id="rezimBox"><label>Režim</label><span class="rez" role="group" aria-label="Režim preporuke"><button type="button" class="rez-b" data-rez="farm" aria-pressed="false">Farm</button><button type="button" class="rez-b" data-rez="sustain" aria-pressed="true">Sustain</button><button type="button" class="rez-b" data-rez="push" aria-pressed="false">Push</button></span></div>
-        <p class="hint" id="rezNote" style="margin:0"></p>
-        <div class="nfl" id="skMinBox"><label for="skMin">Najmanji plus dnevno</label><span class="numf"><button type="button" data-nf="skMin" data-d="-5" aria-label="Manje">−</button><input type="text" id="skMin" value="20" inputmode="decimal" autocomplete="off"><button type="button" data-nf="skMin" data-d="5" aria-label="Više">+</button></span></div>
-        <div class="nfl" id="pushMinBox" hidden><label for="pushMin">Najviše minusa dnevno</label><span class="numf"><button type="button" data-nf="pushMin" data-d="-50" aria-label="Manje">−</button><input type="text" id="pushMin" value="400" inputmode="decimal" autocomplete="off"><button type="button" data-nf="pushMin" data-d="50" aria-label="Više">+</button></span></div>
+        <div class="nfl"><label for="skMin">Najmanji plus dnevno</label><span class="numf"><button type="button" data-nf="skMin" data-d="-5" aria-label="Manje">−</button><input type="text" id="skMin" value="20" inputmode="decimal" autocomplete="off"><button type="button" data-nf="skMin" data-d="5" aria-label="Više">+</button></span></div>
       </div>
       <div class="skcol sk-c">
         <div class="skcards">
@@ -635,13 +630,13 @@ let QSEL=Object.fromEntries(QSL0.map(k=>[k,null]));
 try{const q=JSON.parse(localStorage.getItem("vk-q2"));if(q)QSL0.forEach(k=>{if([0,50,100].includes(q[k]))QSEL[k]=q[k]})}catch(e){}
 const QBTN=[[null,"Moj"],[0,"Min"],[50,"Avg"],[100,"Max"]];
 // režim preporuke (MODE je u calc.js): farm = najveći saldo dana, sustain = najveća šteta uz plus, push = najveća šteta uz saldo dana >= −PUSHMIN
-const REZNAME={farm:"Farm",sustain:"Sustain",push:"Push"},REZTXT={farm:"Farm: najveći saldo dana, šteta je samo ono što ostane. Optimizator skilova za sada radi kao Sustain.",sustain:"Sustain: najveća šteta uz saldo dana bar na „Najmanji plus dnevno”.",push:"Push: najveća šteta uz saldo dana ne niži od „Najviše minusa dnevno”, troši iz ušteđevine."};
+const REZNAME={farm:"Farm",sustain:"Sustain",push:"Push"},REZTXT={farm:"Farm: najveći saldo dana, šteta je samo ono što ostane. Optimizator skilova za sada radi kao Sustain.",sustain:"Sustain: najveća šteta uz saldo dana u plusu.",push:"Push: najveća šteta za iznos koji upišeš ispod (koliko coina dnevno si spreman da potrošiš više nego što zaradiš)."};
 let REZIM="sustain";try{const r=localStorage.getItem("vk-rezim");if(REZNAME[r])REZIM=r}catch(e){}
 MODE=REZIM;
-// optimizator skilova poredi štetu, pa za Farm radi kao Sustain (Farm za skilove stiže u sledećoj fazi)
-const skRezim=()=>{if(MODE==="farm")MODE="sustain"};
-function rezShow(){document.querySelectorAll(".rez-b").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rez===REZIM)));
-  rezNote.textContent=REZTXT[REZIM];skMinBox.hidden=REZIM==="push";pushMinBox.hidden=REZIM!=="push"}
+// Skilovi tab ostaje kako je bio: optimizator skilova uvek računa kao Sustain, bez obzira na izabrani režim opreme
+const skRezim=()=>{MODE="sustain"};
+function rezShow(){document.querySelectorAll(".rez-b[data-rez]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.rez===REZIM)));
+  rezNote2.textContent=REZTXT[REZIM]+(REZIM==="push"?` Računato za potrošnju do ${fmt(PUSHMIN)} dnevno.`:"");pushMinBox.hidden=REZIM!=="push"}
 const pushSet=()=>{const v=parseFloat(String(pushMin.value).replace(",","."));PUSHMIN=isFinite(v)&&v>=0?v:400};
 try{const v=localStorage.getItem("vk-pushmin");if(v!=null&&isFinite(+v))pushMin.value=v}catch(e){}
 pushSet();
@@ -1048,7 +1043,6 @@ bPick.addEventListener("change",async()=>{if(!bPick.value)return;bInfo.textConte
 // dugmad su gore, a rezultat se vidi u „Probaj svoj build“, pa ga otvaramo
 const openTry=()=>{const d=document.getElementById("weap").closest("details");if(d&&!d.open)d.open=true;if(d)setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),50)};
 reset.addEventListener("click",()=>{APQ=null;setState({...getState(),...(CUR||{})});render();openTry()});
-best.addEventListener("click",()=>{findBest();openTry()});
 repOpen.addEventListener("click",()=>openShare("rep"));
 guideOpen.addEventListener("click",()=>openShare("guide"));
 shareClose.addEventListener("click",()=>{share.hidden=true});
@@ -1153,9 +1147,9 @@ skRun.addEventListener("click",async()=>{
     if(L.management>L0.management)eco.push(`management +${2*(L.management-L0.management)}% učinka radnika`);
     if(L.management<L0.management)eco.push(`management −${2*(L0.management-L.management)}% učinka radnika`)}
   const spent=D.spentPts??FALLBACK.spentPts??0,rc=spent*0.5;
-  skAdvice.innerHTML=(same||g<1.005?`<strong>Ne menjaj skilove.</strong> Nema rasporeda koji je bolji u svim bitkama, a da ${MODE==="push"?`saldo dana ne padne ispod −${fmt(PUSHMIN)}`:`ti ostane bar ${fmt(NETMIN)} plusa dnevno`}.`
+  skAdvice.innerHTML=(same||g<1.005?`<strong>Ne menjaj skilove.</strong> Nema rasporeda koji je bolji u svim bitkama, a da ti ostane bar ${fmt(NETMIN)} plusa dnevno.`
     :g<1.05?`<strong>Ne isplati se reset.</strong> Najviše što sigurno dobijaš je +${fmt((g-1)*100,1)}% štete u najgoroj bitki, a reset košta ~${fmt(rc)} coins i zaključava skilove na 7 dana. Predlog je samo za ideju gde da staviš sledeće poene.`
-    :`<strong>Predlog je bolji u svim bitkama, najmanje +${fmt((g-1)*100,1)}% štete, uz ${MODE==="push"?`saldo dana ne niži od −${fmt(PUSHMIN)}`:`bar ${fmt(NETMIN)} plusa dnevno`}.</strong> Reset košta 0,5 coina po potrošenom poenu (~${fmt(rc)} coins za tvojih ${spent}) i zaključava skilove na 7 dana.`)+
+    :`<strong>Predlog je bolji u svim bitkama, najmanje +${fmt((g-1)*100,1)}% štete, uz bar ${fmt(NETMIN)} plusa dnevno.</strong> Reset košta 0,5 coina po potrošenom poenu (~${fmt(rc)} coins za tvojih ${spent}) i zaključava skilove na 7 dana.`)+
     (eco.length&&!same&&g>=1.005?` Uz to: ${esc(eco.join(", "))}.`:"")+(same||g<1.005?"":touched?" Predlog NIJE upisan u skilove jer si ih u međuvremenu menjao; klikni „Predloži najbolje” ponovo ako ga želiš.":" Predlog je upisan u skilove, a „Vrati na tvoje skilove” vraća tvoje stanje.")+` Proverio sam ${MEMO.size} rasporeda.`;
   }finally{_lock=false;NETMIN=0;MODE=REZIM;RECK="";skRun.disabled=false;planFill();if(SKPLAN)setTimeout(()=>plRun.click(),0)}
 });
@@ -1165,7 +1159,7 @@ function showTab(t){if(t==="skilovi")setTimeout(skManual,0);if(t==="skilovi")pla
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(b){showTab(b.dataset.tab);window.scrollTo({top:0})}});
 // uvek kreće od Pregleda
 // duga objašnjenja idu iza „objašnjenje“, kratke poruke ostaju vidljive
-const KEEPH=new Set(["resetNote","bInfo","hitsNote","mineNote","barNote","repMsg","recNote","skLeft","skMNote","skCardNote","plInNote","plReset","plOrder","ecSelf","plFree"]);
+const KEEPH=new Set(["resetNote","bInfo","hitsNote","mineNote","barNote","repMsg","recNote","rezNote2","skLeft","skMNote","skCardNote","plInNote","plReset","plOrder","ecSelf","plFree"]);
 document.querySelectorAll(".wrap .hint, .wrap .foot").forEach(h=>{if(KEEPH.has(h.id)||h.closest("summary,label,#share,#login,.why"))return;
   const d=document.createElement("details");d.className="why";d.innerHTML="<summary>objašnjenje ▾</summary>";h.replaceWith(d);d.appendChild(h);if(h.tagName==="P")h.style.margin="0"});
 // ručni raspored skilova: menjaš nivoe i vidiš štetu i saldo
@@ -1198,7 +1192,7 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
   const my=withEco(ECM,()=>withSk(SKM,()=>calc(getState()))),my0=calc(getState());
   skCurD.textContent=cur?fk(cur.r.dmg):"–";skCurN.textContent=cur?`saldo ${sg(cur.r.net)} na dan`:"nijedan build ne daje toliki plus";
   skNewD.textContent=neu?fk(neu.r.dmg):"–";skNewN.textContent=neu?`saldo ${sg(neu.r.net)} na dan${cur&&cur.r.dmg?` · ${sg((neu.r.dmg/cur.r.dmg-1)*100)}% štete`:""}`:"nijedan build ne daje toliki plus";
-  skCardNote.textContent=`Šteta dnevno uz najbolju opremu i potrošne ${MODE==="push"?`uz saldo dana ne niži od −${fmt(PUSHMIN)}`:"koji te ostavljaju u plusu"}, bonus bitke ${B}%.`;
+  skCardNote.textContent=`Šteta dnevno uz najbolju opremu i potrošne koji te ostavljaju u plusu, bonus bitke ${B}%.`;
   const dl=(a,b,pct)=>{const d=b-a;if(Math.abs(d)<1e-9)return`<td class="n">–</td>`;const c=d>0?"var(--good)":"var(--bad)";return`<td class="n" style="color:${c}">${d>0?"+":"−"}${pct?fmt(Math.abs(d/(a||1))*100,1)+"%":fmt(Math.abs(d),pct===false?1:0)}</td>`};
   const cell=(a,b,f,pct)=>`<td class="n">${f(a)}</td><td class="n">${f(b)}</td>${dl(a,b,pct)}`;
   tSkR.innerHTML=`<tr><th></th><th class="n">Sad</th><th class="n">Tvoj raspored</th><th class="n">Razlika</th></tr>`+
@@ -1212,13 +1206,15 @@ function skManual(){const L0=Object.fromEntries(SKK.map(k=>[k,skLv(k)])),free=D.
 tSkM.addEventListener("click",e=>{const b=e.target.closest("button[data-k],button[data-e]");if(!b)return;SKTOUCH++;if(b.dataset.k)SKM[b.dataset.k]+=+b.dataset.d;else ECM[b.dataset.e]+=+b.dataset.d;skManual()});
 skMReset.addEventListener("click",()=>{SKTOUCH++;SKM=null;ECM=null;skLvl.value="";skManual()});
 skLvl.addEventListener("input",()=>{SKTOUCH++;skManual()});
-pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}render();skMin.dispatchEvent(new Event("input"))});
-document.getElementById("rezimBox").addEventListener("click",e=>{const b=e.target.closest("button[data-rez]");if(!b)return;REZIM=b.dataset.rez;MODE=REZIM;
-  try{localStorage.setItem("vk-rezim",REZIM)}catch(x){}rezShow();render();skMin.dispatchEvent(new Event("input"))});
+pushMin.addEventListener("input",()=>{pushSet();try{localStorage.setItem("vk-pushmin",pushMin.value)}catch(e){}rezShow();if(REZIM==="push")findBest();else render()});
+// režim preporuke opreme: izbor se pamti, odmah primenjuje preporuku (zamenjuje staro dugme „Nađi najveću štetu”)
+function setRezim(r,primeni){REZIM=r;MODE=r;try{localStorage.setItem("vk-rezim",REZIM)}catch(x){}rezShow();if(primeni){findBest();openTry()}else render()}
+document.getElementById("rezOprema").addEventListener("click",e=>{const b=e.target.closest("button[data-rez]");if(b)setRezim(b.dataset.rez,true)});
+document.getElementById("pushMinBox").addEventListener("click",e=>{const b=e.target.closest("button[data-nf]");if(!b)return;e.preventDefault();pushMin.value=String(Math.max(0,plNum(pushMin,400)+ +b.dataset.d));pushMin.dispatchEvent(new Event("input"))});
 rezShow();
 // −/+ uz polja: nivo ide od sadašnjeg do 50, najmanji plus po 5 coina (ne ispod 0)
 document.getElementById("tab-skilovi").addEventListener("click",e=>{const b=e.target.closest("button[data-nf]");if(!b)return;e.preventDefault();const el=document.getElementById(b.dataset.nf),d=+b.dataset.d;
-  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(50,T+d));el.value=v===now?"":String(v)}else{el.value=String(Math.max(0,plNum(el,el===pushMin?400:20)+d))}
+  if(el===skLvl){const{now,T}=skTarget(),v=Math.max(now,Math.min(50,T+d));el.value=v===now?"":String(v)}else{el.value=String(Math.max(0,plNum(el,20)+d))}
   el.dispatchEvent(new Event("input"))});skMin.addEventListener("input",skManual);
 // ---- Plan 7 dana ----
 // medijana skilova ratnih igrača iz nedeljne rang liste štete (10.10.2026, 116 igrača), po nivou
@@ -1620,7 +1616,7 @@ loadContracts=async b=>{if(b._ct)return false;b._ct=1;const me=D.me||{};
     }catch(e){}}
   return true};
 
-const VKV="d09ce0b8cd";
+const VKV="f736fd22e9";
 (function(){try{const q=new URLSearchParams(location.search);if(q.has("v")||q.has("u"))history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
   let busy=false;const chk=async()=>{if(busy||document.hidden)return;busy=true;try{
     const r=await fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"});if(!r.ok)return;

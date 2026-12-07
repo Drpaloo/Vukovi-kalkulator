@@ -14,7 +14,7 @@ Igrač u Skilovi tabu, ispod optimizatora štete, izabere jedan od tri režima, 
 ## Moji predlozi (označeno kao moje odluke)
 - Sustain je današnje ponašanje: koristi postojeće polje „Najmanji plus dnevno” (podrazumevano 20), pa se postojeći brojevi ne menjaju. Podrazumevani izbor je Sustain.
 - Push = NETMIN = −PUSHMIN (vidi dole), Farm = cilj je najveći saldo dana (šteta samo kao tie-break). Pill se bira kao i danas (da/ne), pa Farm često ispadne bez pilule.
-- **Push limit (odluka korisnika, 7. 12. 2026):** Push bez limita preporučuje avion i crveni set (9,55M štete, saldo −12.870 dnevno), pa Push traži najveću štetu uz saldo dana ne niži od −PUSHMIN (polje „Najviše minusa dnevno”, podrazumevano 400).
+- **Push limit (odluka korisnika, 7. 12. 2026):** Push bez limita preporučuje avion i crveni set (9,55M štete, saldo −12.870 dnevno), pa Push traži najveću štetu uz saldo dana ne niži od −PUSHMIN (polje „Koliko želiš da potrošiš dnevno”, podrazumevano 400).
 - Prikaz režima u kartici Preporuka: šteta, saldo dana, oprema; uz Push upozorenje „troši iz ušteđevine”.
 
 ## Pristup (izabran jer je najmanji i već testiran)
